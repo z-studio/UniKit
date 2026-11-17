@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEditor.IMGUI.Controls;
 using UnityEngine;
 
-namespace ZStudio.UniKit.Editor {
+namespace ZStudio.UniKit.ComponentReplacer.Editor {
     /// <summary>复用 Unity 的可搜索下拉框；拖入脚本、组件或对象也能确定类型。</summary>
     internal sealed class ComponentTypePicker : AdvancedDropdown {
         private sealed class TypeItem : AdvancedDropdownItem {

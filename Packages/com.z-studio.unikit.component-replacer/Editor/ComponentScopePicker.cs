@@ -7,7 +7,7 @@ using Object = UnityEngine.Object;
 using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 using PackageSource = UnityEditor.PackageManager.PackageSource;
 
-namespace ZStudio.UniKit.Editor {
+namespace ZStudio.UniKit.ComponentReplacer.Editor {
     /// <summary>
     /// 固定尺寸的范围浏览器。勾选负责选择，进入按钮负责浏览，两者不混用。
     /// 平时只显示当前目录/层级；搜索才跨目录汇总。资产只在勾选时加载。

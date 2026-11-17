@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace ZStudio.UniKit.Editor {
+namespace ZStudio.UniKit.ComponentReplacer.Editor {
     /// <summary>
     /// 保存扫描时的 Prefab 数据和本地引用身份。源 Prefab 先替换后，Variant/嵌套对象中的 A
     /// 可能已随导入消失；仍使用这份快照恢复其覆盖值，避免只得到源 Prefab 的默认值。

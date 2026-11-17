@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace ZStudio.UniKit.Editor {
+namespace ZStudio.UniKit.ComponentReplacer.Editor {
     /// <summary>
     /// 三个页面对应用户任务：设置组件与范围 → 检查预览 → 查看结果。
     /// 只有底部主按钮推进流程；扫描和保存仍交给已有服务，窗口不直接修改组件。

@@ -5,7 +5,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-namespace ZStudio.UniKit.Editor {
+namespace ZStudio.UniKit.ComponentReplacer.Editor {
     /// <summary>
     /// 磁盘保存不属于 Unity Undo。每次资产批处理独立备份，最后一次成功批次可跨脚本重载还原。
     /// 还原前核对保存后的内容，防止覆盖用户在替换之后作出的其他修改。

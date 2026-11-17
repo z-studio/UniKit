@@ -3,13 +3,13 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEditor.Compilation;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
-namespace ZStudio.UniKit.Editor {
+namespace ZStudio.UniKit.ComponentReplacer.Editor {
     /// <summary>
     /// 替换事务：重新校验 → 保存数据/引用 → 删除 A → 创建全部 B → 恢复数据/引用。
     /// 全部成功才提交 Undo 组；任何失败均回滚整批，不留下半完成的替换。

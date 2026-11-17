@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace ZStudio.UniKit.Editor {
+namespace ZStudio.UniKit.ComponentReplacer.Editor {
     /// <summary>
     /// 在删除 A 前保存序列化字段，在 B 上恢复兼容字段。
     /// 不复制组件身份、脚本和 Prefab 元数据；不同名或不同类型的字段保留 B 的默认值。
