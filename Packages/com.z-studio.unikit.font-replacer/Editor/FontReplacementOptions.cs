@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace ZStudio.UniKit.Editor {
+namespace ZStudio.UniKit.FontReplacer.Editor {
     /// <summary>决定处理哪些对象，不以场景是否打开区分范围；项目资产仅限 Assets 目录。</summary>
     public enum FontReplacementScope {
         [InspectorName("Hierarchy 选中的物体及子物体")]

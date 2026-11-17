@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
-namespace ZStudio.UniKit.Editor {
+namespace ZStudio.UniKit.FontReplacer.Editor {
     /// <summary>
     /// 屏蔽 TMP、输入框和旧版文本之间的字体接口差异，只负责单个组件的读写。
     /// 扫描只调用读取方法，不调用 setter，也不通过 material/fontMaterial 生成材质实例。

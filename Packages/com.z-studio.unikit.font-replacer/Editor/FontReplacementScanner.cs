@@ -9,7 +9,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
-namespace ZStudio.UniKit.Editor {
+namespace ZStudio.UniKit.FontReplacer.Editor {
     /// <summary>
     /// 单个候选组件的扫描快照，同时保存展示信息、定位信息和应用前的比对值。
     /// 临时加载的磁盘对象会在扫描后卸载，不能依赖其组件引用；存活场景对象则可保留直接引用。

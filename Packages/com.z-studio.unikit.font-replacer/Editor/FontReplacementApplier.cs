@@ -7,7 +7,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace ZStudio.UniKit.Editor {
+namespace ZStudio.UniKit.FontReplacer.Editor {
     /// <summary>
     /// 统计单位是组件条目，不是资产文件数。Changed = SceneChanges + AssetChanges。
     /// Skipped 包含过期、不可写和已从 Prefab 源继承变化的项；取消后尚未处理的项不计入 Skipped。

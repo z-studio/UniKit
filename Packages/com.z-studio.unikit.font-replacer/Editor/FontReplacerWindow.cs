@@ -7,7 +7,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace ZStudio.UniKit.Editor {
+namespace ZStudio.UniKit.FontReplacer.Editor {
     /// <summary>
     /// 编辑器交互入口，只负责参数、预览展示和操作反馈，不直接遍历或修改字体组件。
     /// 主流程：DrawOptions 收集参数 → Scan 生成快照 → DrawPreview 调整勾选 → Apply 执行。
