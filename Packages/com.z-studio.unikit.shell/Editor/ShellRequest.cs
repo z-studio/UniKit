@@ -9,7 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEditor;
 
-namespace ZStudio.UniKit.Editor {
+namespace ZStudio.UniKit.Shell.Editor {
     /// <summary>
     /// 一次 Shell 执行的请求句柄。公开 API 与事件回调均在 Editor 主线程使用，可等待、可作协程。
     /// </summary>
@@ -18,7 +18,7 @@ namespace ZStudio.UniKit.Editor {
         public event Action<LogEventType, string> onLog;
 
         /// <summary>完成回调，参数为退出码；触发时 <see cref="IsCompleted"/> 已为 true。</summary>
-        public event Action<int> OnComplete;
+        public event Action<int> onComplete;
 
         private readonly string m_Command;
         private readonly ShellSettings m_Settings;
@@ -98,7 +98,7 @@ namespace ZStudio.UniKit.Editor {
                 return false;
             });
 
-            if (settings.ProgressCancelable) {
+            if (settings.progressCancelable) {
                 Progress.RegisterCancelCallback(m_ProgressId, TryCancel);
             }
 
@@ -112,11 +112,11 @@ namespace ZStudio.UniKit.Editor {
         }
 
         private void UpdateProgressBar(string message, float progress) {
-            if (!m_Settings.WithProgress) {
+            if (!m_Settings.withProgress) {
                 return;
             }
 
-            if (m_Settings.ProgressCancelable) {
+            if (m_Settings.progressCancelable) {
                 // 可取消时使用模态进度条，点取消即触发 TryCancel。
                 if (EditorUtility.DisplayCancelableProgressBar(m_Command, message, progress)) {
                     TryCancel();
@@ -159,7 +159,7 @@ namespace ZStudio.UniKit.Editor {
 
                 var writer = m_Process.StandardInput;
                 var stream = writer.BaseStream;
-                var encoding = m_Settings.InputEncoding ?? new UTF8Encoding(false);
+                var encoding = m_Settings.inputEncoding ?? new UTF8Encoding(false);
                 var newline = writer.NewLine;
                 var previous = m_InputTail;
 
@@ -258,7 +258,7 @@ namespace ZStudio.UniKit.Editor {
 
         internal void QueueCompletion(ShellCompletion completion) {
             lock (m_ProcessLock) {
-                completion.Canceled = m_CancelRequested && completion.Error == null;
+                completion.canceled = m_CancelRequested && completion.error == null;
                 m_BackgroundCompletion = completion;
 
                 // 取消时的完成事件走优先级队列，优先于积压的普通日志分发。
@@ -296,7 +296,7 @@ namespace ZStudio.UniKit.Editor {
                     // 进程释放可能早于主线程的分发；即使完成事件已排队，
                     // 取消也必须生效。
                     if (m_BackgroundCompletion != null) {
-                        m_BackgroundCompletion.Canceled = m_BackgroundCompletion.Error == null;
+                        m_BackgroundCompletion.canceled = m_BackgroundCompletion.error == null;
                         Shell.PriorityQueue.Enqueue((this, LogEventType.EndStream, m_BackgroundCompletion));
                     }
 
@@ -358,7 +358,7 @@ namespace ZStudio.UniKit.Editor {
             if (IsCompleted) {
                 continuation();
             } else {
-                OnComplete += _ => continuation();
+                onComplete += _ => continuation();
             }
         }
 
@@ -396,7 +396,7 @@ namespace ZStudio.UniKit.Editor {
         }
 
         private void ReportCallbackException(Exception error) {
-            if (!m_Settings.Quiet) {
+            if (!m_Settings.quiet) {
                 UnityEngine.Debug.LogException(error);
             }
         }
@@ -423,7 +423,7 @@ namespace ZStudio.UniKit.Editor {
                 ? ConsoleUtils.ConvertToUnityColor(log, ref m_ErrorColor)
                 : ConsoleUtils.ConvertToUnityColor(log, ref m_OutputColor);
 
-            if (m_Settings.Quiet) {
+            if (m_Settings.quiet) {
                 return;
             }
 
@@ -509,16 +509,16 @@ namespace ZStudio.UniKit.Editor {
                 return;
             }
 
-            m_Result.NotifyComplete(completion.ExitCode);
-            var error = completion.Error;
+            m_Result.NotifyComplete(completion.exitCode);
+            var error = completion.error;
 
-            if (error == null && completion.Canceled) {
+            if (error == null && completion.canceled) {
                 error = new OperationCanceledException("Shell execution was canceled.");
             }
 
-            if (error == null && completion.ExitCode != 0 && m_Settings.ThrowOnNonZeroExitCode) {
+            if (error == null && completion.exitCode != 0 && m_Settings.throwOnNonZeroExitCode) {
                 error = new InvalidOperationException(
-                    $"Shell exited with code {completion.ExitCode}: {m_Command}\n{m_Result.Error}");
+                    $"Shell exited with code {completion.exitCode}: {m_Command}\n{m_Result.Error}");
             }
 
             if (error != null) {
@@ -532,23 +532,23 @@ namespace ZStudio.UniKit.Editor {
             try {
                 Progress.Remove(m_ProgressId);
 
-                if (m_Settings.AutoClearProgress && m_Settings.WithProgress) {
+                if (m_Settings.autoClearProgress && m_Settings.withProgress) {
                     EditorUtility.ClearProgressBar();
                 }
 
-                if (!m_Settings.Quiet && !completion.Canceled
-                                      && (completion.Error != null || completion.ExitCode != 0)) {
+                if (!m_Settings.quiet && !completion.canceled
+                                      && (completion.error != null || completion.exitCode != 0)) {
                     UnityEngine.Debug.LogError(
-                        $"[ Shell Output ] {m_Command} exited with code {completion.ExitCode}: {completion.Error?.Message ?? m_Result.Error}");
+                        $"[ Shell Output ] {m_Command} exited with code {completion.exitCode}: {completion.error?.Message ?? m_Result.Error}");
                 }
             } finally {
-                var callbacks = OnComplete;
-                OnComplete = null;
+                var callbacks = onComplete;
+                onComplete = null;
 
                 if (callbacks != null) {
                     foreach (Action<int> callback in callbacks.GetInvocationList()) {
                         try {
-                            callback(completion.ExitCode);
+                            callback(completion.exitCode);
                         } catch (Exception e) {
                             ReportCallbackException(e);
                         }

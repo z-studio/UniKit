@@ -2,11 +2,12 @@ using System;
 using UnityEditor;
 using UnityEngine;
 
-namespace ZStudio.UniKit.Editor {
+namespace ZStudio.UniKit.Shell.Editor {
     /// <summary>独立的非模态输入窗口，供后台任务暂停时向 stdin 提交一行文本。</summary>
     internal class PromptWindow : EditorWindow {
-        public Action<string> OnSubmit;
-        public string Prompt;
+        public Action<string> onSubmit;
+        public string prompt;
+        
         private string m_Input = "";
         private bool m_FocusInput = true;
         internal string SubmissionError { get; private set; }
@@ -18,8 +19,8 @@ namespace ZStudio.UniKit.Editor {
 
             // 非模态窗口彼此独立，各自创建实例，避免覆盖其他请求的回调。
             var window = CreateInstance<PromptWindow>();
-            window.OnSubmit = onSubmit;
-            window.Prompt = ConsoleUtils.ConvertToNoColor(prompt ?? "");
+            window.onSubmit = onSubmit;
+            window.prompt = ConsoleUtils.ConvertToNoColor(prompt ?? "");
             window.titleContent = new GUIContent("Shell input");
             window.minSize = new Vector2(320, 110);
             window.ShowUtility();
@@ -43,7 +44,7 @@ namespace ZStudio.UniKit.Editor {
 
             // 在 TextField 消费事件前截获回车；输入法确认候选不视为提交。
             var submit = IsSubmitKey(e, Input.compositionString);
-            EditorGUILayout.LabelField(Prompt ?? "", EditorStyles.wordWrappedLabel);
+            EditorGUILayout.LabelField(prompt ?? "", EditorStyles.wordWrappedLabel);
 
             using (new EditorGUILayout.HorizontalScope()) {
                 GUI.SetNextControlName(nameof(m_Input));
@@ -73,12 +74,12 @@ namespace ZStudio.UniKit.Editor {
 
         internal bool TrySubmit(string input) {
             try {
-                if (OnSubmit == null) {
+                if (onSubmit == null) {
                     throw new InvalidOperationException("This input window is no longer active.");
                 }
 
-                OnSubmit(input ?? "");
-                OnSubmit = null;
+                onSubmit(input ?? "");
+                onSubmit = null;
                 SubmissionError = null;
                 return true;
             } catch (Exception e) {
@@ -88,6 +89,6 @@ namespace ZStudio.UniKit.Editor {
             }
         }
 
-        private void OnDisable() => OnSubmit = null;
+        private void OnDisable() => onSubmit = null;
     }
 }

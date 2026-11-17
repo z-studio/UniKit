@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace ZStudio.UniKit.Editor {
+namespace ZStudio.UniKit.Shell.Editor {
     /// <summary>一次 Shell 执行的最终结果，包含退出码与原始输出/错误文本。</summary>
     public class ShellResult {
         private string m_Output;
