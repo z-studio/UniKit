@@ -6,7 +6,7 @@ using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace ZStudio.UniKit.Editor {
+namespace ZStudio.UniKit.TextureSlicer.Editor {
     /// <summary>读取副本和导出资源，不改写源图片或其导入设置。</summary>
     internal static class TextureSliceIO {
         internal static Texture2D Read(Texture2D source, out string note) {
@@ -82,14 +82,14 @@ namespace ZStudio.UniKit.Editor {
 
         [Serializable]
         private sealed class Manifest {
-            public int Version = 1;
-            public string Source;
-            public string SourceGuid;
-            public int Width;
-            public int Height;
-            public string Coordinates = "左下角像素坐标；Row/Column 从左上角开始，索引从 0 开始";
-            public TextureSliceOptions Options;
-            public TextureSliceTile[] Tiles;
+            public int version = 1;
+            public string source;
+            public string sourceGuid;
+            public int width;
+            public int height;
+            public string coordinates = "左下角像素坐标；Row/Column 从左上角开始，索引从 0 开始";
+            public TextureSliceOptions options;
+            public TextureSliceTile[] tiles;
         }
 
         internal static string Export(Texture2D source, Texture2D readable, Color32[] pixels,
@@ -100,7 +100,7 @@ namespace ZStudio.UniKit.Editor {
                 throw new InvalidOperationException("请选择项目 Assets 内已导入的文件夹。");
             }
 
-            var selected = tiles.Where(tile => tile.Included).ToArray();
+            var selected = tiles.Where(tile => tile.included).ToArray();
 
             if (selected.Length == 0) {
                 throw new InvalidOperationException("没有选中任何可导出的切片。");
@@ -115,7 +115,7 @@ namespace ZStudio.UniKit.Editor {
             }
 
             foreach (var tile in tiles) {
-                tile.File = "";
+                tile.file = "";
             }
 
             try {
@@ -125,7 +125,7 @@ namespace ZStudio.UniKit.Editor {
                     var tile = selected[i];
                     progress?.Invoke($"写入 {i + 1}/{selected.Length}", (float)i / selected.Length);
                     
-                    var rect = tile.Content;
+                    var rect = tile.content;
                     var crop = new Texture2D(rect.width, rect.height, TextureFormat.RGBA32, false, !sourceImporter.sRGBTexture);
 
                     try {
@@ -138,9 +138,9 @@ namespace ZStudio.UniKit.Editor {
 
                         crop.SetPixels32(output);
                         crop.Apply();
-                        tile.File = $"{prefix}_r{tile.Row:000}_c{tile.Column:000}.png";
+                        tile.file = $"{prefix}_r{tile.row:000}_c{tile.column:000}.png";
                         
-                        var file = folder + "/" + tile.File;
+                        var file = folder + "/" + tile.file;
                         File.WriteAllBytes(file, crop.EncodeToPNG());
                         AssetDatabase.ImportAsset(file, ImportAssetOptions.ForceSynchronousImport);
                         
@@ -172,8 +172,8 @@ namespace ZStudio.UniKit.Editor {
                 if (manifest) {
                     var sourcePath = AssetDatabase.GetAssetPath(source);
                     var data = new Manifest {
-                        Source = sourcePath, SourceGuid = AssetDatabase.AssetPathToGUID(sourcePath),
-                        Width = readable.width, Height = readable.height, Options = options, Tiles = tiles.ToArray()
+                        source = sourcePath, sourceGuid = AssetDatabase.AssetPathToGUID(sourcePath),
+                        width = readable.width, height = readable.height, options = options, tiles = tiles.ToArray()
                     };
                     var file = folder + "/slices.json";
                     File.WriteAllText(file, JsonUtility.ToJson(data, true));
@@ -185,7 +185,7 @@ namespace ZStudio.UniKit.Editor {
                 AssetDatabase.DeleteAsset(folder);
 
                 foreach (var tile in tiles) {
-                    tile.File = "";
+                    tile.file = "";
                 }
 
                 throw;

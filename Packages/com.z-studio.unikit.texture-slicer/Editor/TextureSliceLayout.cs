@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ZStudio.UniKit.Editor {
+namespace ZStudio.UniKit.TextureSlicer.Editor {
     internal enum TextureSliceMode {
         MaxSize,
         Grid
@@ -10,27 +10,27 @@ namespace ZStudio.UniKit.Editor {
 
     [Serializable]
     internal sealed class TextureSliceOptions {
-        public TextureSliceMode Mode;
-        public Vector2Int TileSize = new(2048, 2048);
-        public Vector2Int Grid = new(2, 2);
-        public Vector2Int Overlap;
-        public bool Trim;
-        public bool SkipEmpty = true;
-        public float AlphaThreshold = 0.01f;
+        public TextureSliceMode mode;
+        public Vector2Int tileSize = new(2048, 2048);
+        public Vector2Int grid = new(2, 2);
+        public Vector2Int overlap;
+        public bool trim;
+        public bool skipEmpty = true;
+        public float alphaThreshold = 0.01f;
     }
 
     [Serializable]
     internal sealed class TextureSliceTile {
-        public int Row;
+        public int row;
 
-        public int Column;
+        public int column;
 
         // 坐标均以原图左下角为原点；行号则按视觉顺序从上到下。
-        public RectInt Cell;
-        public RectInt Content;
-        public bool Empty;
-        public bool Included = true;
-        public string File;
+        public RectInt cell;
+        public RectInt content;
+        public bool empty;
+        public bool included = true;
+        public string file;
     }
 
     /// <summary>切割几何和透明边扫描，与窗口、文件写入分离，预览与导出共用同一结果。</summary>
@@ -45,18 +45,18 @@ namespace ZStudio.UniKit.Editor {
 
             int columns, rows;
 
-            if (options.Mode == TextureSliceMode.MaxSize) {
-                if (options.TileSize.x <= 0 || options.TileSize.y <= 0 ||
-                    options.Overlap.x < 0 || options.Overlap.y < 0 ||
-                    options.Overlap.x >= options.TileSize.x || options.Overlap.y >= options.TileSize.y) {
+            if (options.mode == TextureSliceMode.MaxSize) {
+                if (options.tileSize.x <= 0 || options.tileSize.y <= 0 ||
+                    options.overlap.x < 0 || options.overlap.y < 0 ||
+                    options.overlap.x >= options.tileSize.x || options.overlap.y >= options.tileSize.y) {
                     throw new ArgumentException("切片尺寸必须大于零，重叠像素必须非负且小于对应切片尺寸。");
                 }
 
-                columns = Count(width, options.TileSize.x, options.Overlap.x);
-                rows = Count(height, options.TileSize.y, options.Overlap.y);
+                columns = Count(width, options.tileSize.x, options.overlap.x);
+                rows = Count(height, options.tileSize.y, options.overlap.y);
             } else {
-                columns = options.Grid.x;
-                rows = options.Grid.y;
+                columns = options.grid.x;
+                rows = options.grid.y;
 
                 if (columns <= 0 || rows <= 0 || columns > width || rows > height) {
                     throw new ArgumentException("行列数必须大于零，且不能超过图片对应方向的像素数。");
@@ -68,18 +68,18 @@ namespace ZStudio.UniKit.Editor {
             }
 
             var result = new List<TextureSliceTile>(columns * rows);
-            var threshold = Mathf.Clamp01(options.AlphaThreshold) * 255f;
+            var threshold = Mathf.Clamp01(options.alphaThreshold) * 255f;
 
             for (var row = 0; row < rows; row++) {
                 for (var column = 0; column < columns; column++) {
                     progress?.Invoke((float)result.Count / (columns * rows));
                     int left, top, right, bottom;
 
-                    if (options.Mode == TextureSliceMode.MaxSize) {
-                        left = column * (options.TileSize.x - options.Overlap.x);
-                        top = row * (options.TileSize.y - options.Overlap.y);
-                        right = (int)Math.Min(width, (long)left + options.TileSize.x);
-                        bottom = (int)Math.Min(height, (long)top + options.TileSize.y);
+                    if (options.mode == TextureSliceMode.MaxSize) {
+                        left = column * (options.tileSize.x - options.overlap.x);
+                        top = row * (options.tileSize.y - options.overlap.y);
+                        right = (int)Math.Min(width, (long)left + options.tileSize.x);
+                        bottom = (int)Math.Min(height, (long)top + options.tileSize.y);
                     } else {
                         // 整数边界分配余数，保证非整除尺寸也完整覆盖、不丢像素。
                         left = (int)((long)column * width / columns);
@@ -89,17 +89,17 @@ namespace ZStudio.UniKit.Editor {
                     }
 
                     var cell = new RectInt(left, height - bottom, right - left, bottom - top);
-                    var tile = new TextureSliceTile { Row = row, Column = column, Cell = cell, Content = cell };
+                    var tile = new TextureSliceTile { row = row, column = column, cell = cell, content = cell };
 
-                    if (options.Trim || options.SkipEmpty) {
-                        var bounds = FindContent(pixels, width, cell, threshold, options.Trim,
+                    if (options.trim || options.skipEmpty) {
+                        var bounds = FindContent(pixels, width, cell, threshold, options.trim,
                             fraction => progress?.Invoke((result.Count + fraction) / (columns * rows)));
-                        tile.Empty = bounds.width == 0;
-                        tile.Included = !tile.Empty || !options.SkipEmpty;
+                        tile.empty = bounds.width == 0;
+                        tile.included = !tile.empty || !options.skipEmpty;
 
                         // 保留全透明切片时使用原尺寸，避免导出 0×0 图片。
-                        if (options.Trim && !tile.Empty) {
-                            tile.Content = bounds;
+                        if (options.trim && !tile.empty) {
+                            tile.content = bounds;
                         }
                     }
 
