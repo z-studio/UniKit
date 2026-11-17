@@ -1,7 +1,7 @@
 ﻿using UnityEditor;
 using UnityEngine;
 
-namespace ZStudio.UniKit.Editor {
+namespace ZStudio.UniKit.CameraScaler.Editor {
     /// <summary>绘制适配配置、当前模式说明及相机兼容性提示，实际适配由运行时组件负责。</summary>
     [CustomEditor(typeof(CameraScaler))]
     [CanEditMultipleObjects]

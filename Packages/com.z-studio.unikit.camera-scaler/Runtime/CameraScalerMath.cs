@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ZStudio.UniKit {
+namespace ZStudio.UniKit.CameraScaler {
     /// <summary>
     /// Camera Scaler 的纯计算逻辑，不依赖 MonoBehaviour 生命周期。
     /// </summary>

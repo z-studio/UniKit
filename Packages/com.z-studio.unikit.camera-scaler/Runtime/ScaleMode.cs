@@ -1,4 +1,4 @@
-namespace ZStudio.UniKit {
+namespace ZStudio.UniKit.CameraScaler {
     /// <summary>屏幕宽高比变化时可采用的适配策略。</summary>
     public enum ScaleMode {
         /// <summary>保持参考分辨率下的垂直可视范围。</summary>

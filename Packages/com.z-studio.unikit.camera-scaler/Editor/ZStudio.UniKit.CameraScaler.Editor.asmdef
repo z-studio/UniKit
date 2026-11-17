@@ -1,6 +1,6 @@
 {
     "name": "ZStudio.UniKit.CameraScaler.Editor",
-    "rootNamespace": "ZStudio.UniKit",
+    "rootNamespace": "ZStudio.UniKit.CameraScaler",
     "references": [
         "ZStudio.UniKit.CameraScaler"
     ],

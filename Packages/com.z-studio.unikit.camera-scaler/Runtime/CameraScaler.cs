@@ -1,7 +1,7 @@
 ﻿using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace ZStudio.UniKit {
+namespace ZStudio.UniKit.CameraScaler {
     /// <summary>
     /// 根据参考分辨率和当前相机宽高比，自动调整正交相机的 Size 或透视相机的垂直 FOV。
     /// </summary>
