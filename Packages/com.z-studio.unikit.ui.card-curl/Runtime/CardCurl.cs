@@ -3,7 +3,7 @@ using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace ZStudio.UniKit.UI {
+namespace ZStudio.UniKit.UI.CardCurl {
     /// <summary>
     /// 根 RectTransform 定义牌的尺寸和八个交互方向；所有运动数据都在它的局部坐标系中。
     /// 输入只修改状态，LateUpdate 统一推进动画和提交几何，完成通知最后派发。

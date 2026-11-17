@@ -1,6 +1,6 @@
 {
     "name": "ZStudio.UniKit.UI.CardCurl",
-    "rootNamespace": "ZStudio.UniKit.UI",
+    "rootNamespace": "ZStudio.UniKit.UI.CardCurl",
     "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],
