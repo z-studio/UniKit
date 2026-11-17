@@ -1,10 +1,9 @@
 {
-    "name": "SpineRemoteLoader.Samples",
-    "rootNamespace": "ZStudio",
+    "name": "ZStudio.Unikit.SpineRemoteLoader",
+    "rootNamespace": "ZStudio.Unikit.SpineRemoteLoader",
     "references": [
-        "SpineRemoteLoader",
-        "spine-csharp",
-        "spine-unity"
+        "spine-unity",
+        "spine-csharp"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

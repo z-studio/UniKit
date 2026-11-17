@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using UnityEngine;
 
-namespace ZStudio.SpineRemoteLoader {
+namespace ZStudio.Unikit.SpineRemoteLoader {
     /// <summary>
     /// 在 <see cref="ISpineDownloader"/> 之上提供统一的重试逻辑。
     /// </summary>
@@ -16,6 +16,7 @@ namespace ZStudio.SpineRemoteLoader {
             CancellationToken cancellationToken
         ) {
             var attempt = 0;
+            string lastError = null;
 
             while (true) {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -27,22 +28,27 @@ namespace ZStudio.SpineRemoteLoader {
                 } catch (OperationCanceledException) {
                     throw;
                 } catch (Exception e) {
-                    SpineRemoteLog.Warning($"下载异常({attempt + 1}/{retryCount + 1}): {url}, {e.Message}");
+                    lastError = e.Message;
+                    SpineRemoteLog.Verbose($"下载失败（第 {attempt + 1} 次）：{e.Message}");
                 }
 
-                if (data != null && data.Length > 0) {
+                cancellationToken.ThrowIfCancellationRequested();
+                
+                if (data is { Length: > 0 }) {
                     return data;
                 }
 
                 if (attempt >= retryCount) {
-                    SpineRemoteLog.Error($"下载最终失败: {url}");
-                    return null;
+                    throw new InvalidOperationException($"下载失败（共尝试 {attempt + 1} 次）：{url}\n{lastError ?? "服务器未返回有效数据，请检查地址和网络。"}");
                 }
 
                 attempt++;
 
-                if (retryIntervalSeconds > 0f) {
-                    await Awaitable.WaitForSecondsAsync(retryIntervalSeconds, cancellationToken);
+                // 网络重试按真实时间等待，暂停游戏（timeScale = 0）时也能继续。
+                var retryAt = Time.realtimeSinceStartupAsDouble + retryIntervalSeconds;
+                
+                while (Time.realtimeSinceStartupAsDouble < retryAt) {
+                    await Awaitable.NextFrameAsync(cancellationToken);
                 }
             }
         }

@@ -1,8 +1,9 @@
+using System;
 using System.Text;
 using System.Threading;
 using UnityEngine;
 
-namespace ZStudio.SpineRemoteLoader {
+namespace ZStudio.Unikit.SpineRemoteLoader {
     /// <summary>
     /// 负责按约定的 URL 规则下载 Spine 原始字节（骨骼 / 图集 / 各图集页）并解析图集页名。
     /// 产物 <see cref="SpineRemoteRawData"/> 渲染无关。仅在主线程调用。
@@ -18,31 +19,28 @@ namespace ZStudio.SpineRemoteLoader {
             options.progress?.Report(0f);
 
             var token = options.cancellationToken;
-            var skeletonExtension = options.format == ESpineSkeletonFormat.Binary ? "skel" : "json";
+            var skeletonExtension = options.format == SpineSkeletonFormat.Binary ? "skel" : "json";
             var baseDir = GetBaseDirectory(options.url);
 
-            var skeletonBytes = await Download($"{options.url}.{skeletonExtension}", options, token);
-
-            if (skeletonBytes == null) {
-                return null;
-            }
+            var skeletonBytes = await Download(WithExtension(options.url, skeletonExtension), options, token);
 
             options.progress?.Report(0.15f);
 
-            var atlasBytes = await Download($"{options.url}.atlas", options, token);
-
-            if (atlasBytes == null) {
-                return null;
-            }
+            var atlasUrl = WithExtension(options.url, "atlas");
+            var atlasBytes = await Download(atlasUrl, options, token);
 
             options.progress?.Report(0.3f);
 
-            var atlasText = Encoding.UTF8.GetString(atlasBytes);
-            var pageNames = SpineAtlasPageParser.GetPageNames(atlasText);
+            var atlasText = Encoding.UTF8.GetString(atlasBytes).TrimStart('\uFEFF');
+            System.Collections.Generic.List<string> pageNames;
+            try {
+                pageNames = SpineAtlasPageParser.GetPageFileNames(atlasText);
+            } catch (Exception e) {
+                throw new FormatException($"atlas 解析失败：{atlasUrl}\n原因：{e.Message}", e);
+            }
 
             if (pageNames.Count == 0) {
-                SpineRemoteLog.Error($"atlas 未解析到任何图集页: {options.url}.atlas");
-                return null;
+                throw new InvalidOperationException($"atlas 中没有找到 PNG 图集页：{atlasUrl}。请检查文件内容以及是否返回了网页或错误信息。");
             }
 
             var raw = new SpineRemoteRawData {
@@ -56,11 +54,7 @@ namespace ZStudio.SpineRemoteLoader {
                 var pageUrl = ResolvePageUrl(options, baseDir, pageName, i);
                 var pageBytes = await Download(pageUrl, options, token);
 
-                if (pageBytes == null) {
-                    return null;
-                }
-
-                raw.pages.Add(new SpineRemoteRawData.SpineRemotePage(pageName, pageBytes));
+                raw.pages.Add(new SpineRemoteRawData.SpineRemotePage(pageName.Substring(0, pageName.Length - 4), pageBytes));
                 options.progress?.Report(0.3f + 0.7f * (i + 1) / pageNames.Count);
             }
 
@@ -80,20 +74,34 @@ namespace ZStudio.SpineRemoteLoader {
         }
 
         internal static string GetBaseDirectory(string url) {
-            var trimmed = url.TrimEnd('/');
-            var lastSlash = trimmed.LastIndexOf('/');
-            return lastSlash >= 0 ? trimmed.Substring(0, lastSlash + 1) : string.Empty;
+            var path = WithoutUrlSuffix(url);
+            var lastSlash = path.LastIndexOf('/');
+            return lastSlash >= 0 ? path.Substring(0, lastSlash + 1) : string.Empty;
         }
 
-        // 传入 pageImageUrls 时优先使用，否则回退到内部拼接 {baseDir}{页名}.png。
+        // 把扩展名放在查询参数前，例如 hero?token=abc → hero.skel?token=abc。
+        internal static string WithExtension(string url, string extension) {
+            return $"{WithoutUrlSuffix(url)}.{extension}{GetUrlSuffix(url)}";
+        }
+
+        internal static string WithoutUrlSuffix(string url) {
+            var index = url.IndexOfAny(new[] { '?', '#' });
+            return index < 0 ? url : url.Substring(0, index);
+        }
+
+        private static string GetUrlSuffix(string url) {
+            return url.Substring(WithoutUrlSuffix(url).Length);
+        }
+
+        // 传入 pageImageUrls 时优先使用，否则使用 atlas 原样声明的文件名。
         internal static string ResolvePageUrl(SpineRemoteLoadOptions options, string baseDir, string pageName, int index) {
             var custom = options.pageImageUrls;
 
-            if (custom != null && index < custom.Length && !string.IsNullOrEmpty(custom[index])) {
-                return custom[index];
+            if (custom != null && index < custom.Length && !string.IsNullOrWhiteSpace(custom[index])) {
+                return custom[index].Trim();
             }
 
-            return $"{baseDir}{pageName}.png";
+            return $"{baseDir}{pageName}{GetUrlSuffix(options.url)}";
         }
     }
 }

@@ -1,41 +1,44 @@
 using UnityEngine;
 
-namespace ZStudio.SpineRemoteLoader.Samples {
-    /// <summary>
-    /// 最小示例：下载并播放一个远程 Spine 动画，并在销毁时正确释放。
-    /// </summary>
+namespace ZStudio.Unikit.SpineRemoteLoader.Samples {
+    /// <summary>完整示例：填写 URL，运行后加载并播放，销毁时释放实例和下载缓存。</summary>
     public sealed class SpineRemoteSample : MonoBehaviour {
-        [Header("远程资源基础 URL（不含扩展名）")]
-        [SerializeField] private string m_Url = "https://cdn.example.com/spine/hero";
+        [SerializeField, InspectorName("资源 URL"), Tooltip("填写你自己的完整 .skel 或 .json 地址。")]
+        private string m_Url;
 
-        [SerializeField] private string m_AnimationName = "idle";
-        [SerializeField] private ESpineRenderMode m_RenderMode = ESpineRenderMode.Graphic;
-        [SerializeField] private Transform m_Parent;
+        [SerializeField, InspectorName("动画名"), Tooltip("留空播放第一个动画，也可以填写资源中存在的动画名。")]
+        private string m_AnimationName;
 
+        private SpineRemoteLoader m_Loader;
         private SpineRemoteLoadResult m_Result;
 
         private async void Start() {
-            SpineRemoteLog.sLevel = ESpineLogLevel.Info;
+            m_Loader = SpineRemoteLoader.Shared;
 
-            var progress = new System.Progress<float>(p => SpineRemoteLog.Info($"加载进度: {p:P0}"));
+            // 下载资源，创建在当前物体下面，并自动循环播放。
+            // 当前物体销毁时，会取消尚未完成的加载。
+            m_Result = await m_Loader.LoadAndPlayAsync(
+                m_Url,
+                transform,
+                m_AnimationName,
+                destroyCancellationToken
+            );
 
-            m_Result = await SpineRemoteLoader.Shared.LoadAndPlayAsync(new SpineRemoteLoadOptions {
-                url = m_Url,
-                parent = m_Parent != null ? m_Parent : transform,
-                animationName = m_AnimationName,
-                renderMode = m_RenderMode,
-                loop = true,
-                progress = progress,
-                cancellationToken = destroyCancellationToken
-            });
-
-            if (!m_Result.success) {
-                SpineRemoteLog.Error($"加载失败: {m_Result.error}");
+            if (!m_Result.success && !m_Result.canceled) {
+                Debug.LogError("Spine 加载失败：" + m_Result.error, this);
             }
         }
 
         private void OnDestroy() {
-            SpineRemoteLoader.Shared.Release(m_Result);
+            if (m_Result == null) {
+                return;
+            }
+
+            // 停止播放，销毁动画物体及其材质等实例资源。
+            m_Result.Dispose();
+
+            // 同时清理这一组下载缓存。
+            m_Loader.ReleaseCache(m_Result.cacheKey);
         }
     }
 }

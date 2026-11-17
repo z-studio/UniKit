@@ -1,207 +1,266 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Text.RegularExpressions;
 using Spine;
 using Spine.Unity;
 using UnityEngine;
 
-namespace ZStudio.SpineRemoteLoader {
-    /// <summary>
-    /// 负责把渲染无关的 <see cref="SpineRemoteRawData"/> 转换为可共享的缓存条目，
-    /// 以及基于缓存条目创建可播放的 Unity 实例（GameObject + Skeleton 组件 + 每实例运行时资源）。
-    /// 仅在主线程调用。
-    /// </summary>
+namespace ZStudio.Unikit.SpineRemoteLoader {
+    /// <summary>把下载好的字节转为共享资源，再创建每个播放物体独有的 Spine 组件和材质。</summary>
     internal static class SpineAssetFactory {
-        /// <summary>由原始字节构建共享缓存条目（解码纹理、生成 TextAsset、解析 PMA）。失败返回 null。</summary>
-        public static SpineRemoteCacheEntry BuildEntry(
-            SpineRemoteRawData raw,
+        public static SpineRemoteCacheEntry BuildEntry(SpineRemoteRawData raw,
             SpineRemoteLoadOptions options,
-            string cacheKey
-        ) {
+            string cacheKey) {
+            if (raw == null || !raw.IsValid()) {
+                throw new InvalidOperationException("下载的 Spine 数据不完整，请检查骨骼、atlas 和图片文件。");
+            }
+
             var textures = new Texture2D[raw.pages.Count];
 
-            for (var i = 0; i < raw.pages.Count; i++) {
-                var page = raw.pages[i];
-                var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false, false);
+            var entry = new SpineRemoteCacheEntry(cacheKey,
+                new TextAsset(raw.skeletonBytes) { name = $"runtime.{raw.skeletonExtension}" },
+                new TextAsset(raw.atlasText) { name = "runtime.atlas" },
+                textures,
+                ResolvePremultiplyAlpha(options, raw.atlasText)) { sourceUrl = options.url };
 
-                if (!texture.LoadImage(page.pngBytes)) {
-                    SpineRemoteLog.Error($"图集纹理解码失败: {page.name}.png");
+            try {
+                for (var i = 0; i < raw.pages.Count; i++) {
+                    var page = raw.pages[i];
 
-                    for (var j = 0; j < i; j++) {
-                        Object.Destroy(textures[j]);
+                    // 先保存引用，解码失败时也能回收这张纹理。
+                    var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false, false);
+                    textures[i] = texture;
+
+                    if (!texture.LoadImage(page.pngBytes)) {
+                        throw new InvalidOperationException($"图片无法解码：{page.name}.png，请确认服务器返回的是 PNG 文件。");
                     }
 
-                    return null;
+                    texture.name = page.name;
                 }
 
-                // 纹理名必须等于 atlas 声明的页名（去扩展名），SpineAtlasAsset 按名绑定。
-                texture.name = page.name;
-                textures[i] = texture;
+                return entry;
+            } catch {
+                entry.DestroyShared();
+                throw;
             }
-
-            var skeletonData = new TextAsset(raw.skeletonBytes) {
-                name = $"runtime.{raw.skeletonExtension}"
-            };
-
-            var atlasTextAsset = new TextAsset(raw.atlasText) {
-                name = "runtime.atlas"
-            };
-
-            var premultiplyAlpha = ResolvePremultiplyAlpha(options, raw.atlasText);
-
-            return new SpineRemoteCacheEntry(cacheKey, skeletonData, atlasTextAsset, textures, premultiplyAlpha);
         }
 
-        /// <summary>
-        /// 基于共享缓存条目创建一个播放实例。仅创建对象，不递增引用计数、不播放动画（由调用方负责）。
-        /// 失败时返回 success=false 的结果，且不会残留需要外部释放的对象。
-        /// </summary>
-        public static SpineRemoteLoadResult CreateInstance(
-            SpineRemoteCacheEntry entry,
+        public static SpineRemoteLoadResult CreateInstance(SpineRemoteCacheEntry entry,
             SpineRemoteLoadOptions options,
-            string cacheKey
-        ) {
-            var shader = ResolveShader(options);
+            string cacheKey) {
+            var result = new SpineRemoteLoadResult { cacheKey = cacheKey, entry = entry };
+            entry.Retain();
 
-            if (shader == null) {
-                return SpineRemoteLoadResult.Fail("找不到 Spine Shader", cacheKey);
-            }
+            try {
+                var isUI = options.renderMode == SpineRenderMode.Graphic;
 
-            var source = new Material(shader);
+                // 每张图集页对应一份材质。直接传材质给 Spine，所有权清晰，失败时也便于清理。
+                var pageMaterials = new Material[entry.textures.Length];
+                result.materials = pageMaterials;
 
-            var atlasAsset = SpineAtlasAsset.CreateRuntimeInstance(
-                entry.atlasText,
-                entry.textures,
-                source,
-                true,
-                renameMaterial: true
-            );
-
-            Object.Destroy(source);
-
-            var scale = options.scale > 0f ? options.scale : 0.01f;
-            var skeletonAsset = SkeletonDataAsset.CreateRuntimeInstance(entry.skeletonData, atlasAsset, true, scale);
-
-            GameObject go;
-            Component skeletonComponent;
-            var materials = new List<Material>();
-
-            if (atlasAsset.materials != null) {
-                materials.AddRange(atlasAsset.materials);
-            }
-
-            if (options.renderMode == ESpineRenderMode.Animation) {
-                var skeletonAnimation = SkeletonAnimation.NewSkeletonAnimationGameObject(skeletonAsset);
-
-                if (options.parent != null) {
-                    skeletonAnimation.transform.SetParent(options.parent, false);
+                for (var i = 0; i < pageMaterials.Length; i++) {
+                    pageMaterials[i] = CreateMaterial(options.spineShader, entry.premultiplyAlpha, isUI);
+                    pageMaterials[i].name = entry.textures[i].name;
+                    pageMaterials[i].mainTexture = entry.textures[i];
                 }
 
-                go = skeletonAnimation.gameObject;
-                skeletonComponent = skeletonAnimation;
-            } else {
-                var graphicMaterial = new Material(shader);
+                result.atlasAsset = SpineAtlasAsset.CreateRuntimeInstance(entry.atlasText, pageMaterials, false,
+                    _ => new PageTextureLoader(pageMaterials));
 
-                var skeletonGraphic = SkeletonGraphic.NewSkeletonGraphicGameObject(
-                    skeletonAsset,
-                    options.parent,
-                    graphicMaterial
-                );
+                if (result.atlasAsset.GetAtlas() == null) {
+                    throw new InvalidOperationException("atlas 解析失败，请确认 atlas 和图片来自同一次 Spine 导出。");
+                }
 
-                skeletonGraphic.raycastTarget = false;
-                skeletonGraphic.MeshGenerator.settings.pmaVertexColors = entry.premultiplyAlpha;
-                skeletonGraphic.MeshGenerator.settings.canvasGroupCompatible = !entry.premultiplyAlpha;
-                materials.Add(graphicMaterial);
-                go = skeletonGraphic.gameObject;
-                skeletonComponent = skeletonGraphic;
+                // 与 Spine 原生默认值一致；SkeletonGraphic 还会乘 Canvas.referencePixelsPerUnit。
+                var scale = options.scale > 0f ? options.scale : 0.01f;
+                result.skeletonDataAsset = SkeletonDataAsset.CreateRuntimeInstance(
+                    entry.skeletonData, result.atlasAsset, false, scale);
+
+                var skeletonData = result.skeletonDataAsset.GetSkeletonData(true);
+
+                if (skeletonData == null) {
+                    throw new InvalidOperationException(DescribeSkeletonFailure(entry, result.atlasAsset.GetAtlas(),
+                        scale));
+                }
+
+                result.gameObject = isUI
+                    ? new GameObject("Remote Spine", typeof(RectTransform))
+                    : new GameObject("Remote Spine");
+
+                // 在挂到可能隐藏的父节点前添加，确保生命周期组件至少激活过一次。
+                result.gameObject.AddComponent<SpineRemoteInstance>().result = result;
+                result.gameObject.transform.SetParent(options.parent, false);
+
+                if (isUI) {
+                    var graphic = result.gameObject.AddComponent<SkeletonGraphic>();
+                    graphic.skeletonDataAsset = result.skeletonDataAsset;
+                    graphic.material = pageMaterials[0];
+                    graphic.raycastTarget = false;
+                    graphic.allowMultipleCanvasRenderers = pageMaterials.Length > 1;
+                    graphic.MeshGenerator.settings.pmaVertexColors = true;
+                    graphic.MeshGenerator.settings.canvasGroupCompatible = true;
+                    graphic.Initialize(false);
+                    result.skeletonComponent = graphic;
+                    Play(graphic.AnimationState, skeletonData, options);
+                } else {
+                    var animation = result.gameObject.AddComponent<SkeletonAnimation>();
+                    animation.skeletonDataAsset = result.skeletonDataAsset;
+                    animation.pmaVertexColors = true;
+                    animation.Initialize(false);
+                    result.skeletonComponent = animation;
+                    Play(animation.AnimationState, skeletonData, options);
+                }
+
+                result.success = true;
+                return result;
+            } catch (Exception e) {
+                result.Dispose();
+                return SpineRemoteLoadResult.Fail(e.Message, cacheKey);
             }
-
-            ResetTransform(go.transform);
-
-            return new SpineRemoteLoadResult {
-                success = true,
-                cacheKey = cacheKey,
-                skeletonDataAsset = skeletonAsset,
-                atlasAsset = atlasAsset,
-                materials = materials.ToArray(),
-                gameObject = go,
-                skeletonComponent = skeletonComponent,
-                entry = entry
-            };
         }
 
-        public static void Play(SpineRemoteLoadResult result, SpineRemoteLoadOptions options) {
-            var animationState = GetAnimationState(result.skeletonComponent);
-            var skeletonData = GetSkeletonData(result.skeletonComponent);
-
-            if (animationState == null || skeletonData == null) {
-                SpineRemoteLog.Error("无法获取 AnimationState / SkeletonData");
-                return;
+        private static void Play(Spine.AnimationState state, SkeletonData data, SpineRemoteLoadOptions options) {
+            if (state == null) {
+                throw new InvalidOperationException("Spine 组件初始化失败，无法播放动画。");
             }
 
-            var animationName = options.animationName;
+            var name = options.animationName;
 
-            if (string.IsNullOrEmpty(animationName)) {
-                if (skeletonData.Animations.Count == 0) {
-                    SpineRemoteLog.Error("Spine 动画列表为空");
+            if (string.IsNullOrWhiteSpace(name)) {
+                // 只有骨骼、没有动画时保留初始姿势，同样可以正常显示。
+                if (data.Animations.Count == 0) {
                     return;
                 }
 
-                animationName = skeletonData.Animations.Items[0].Name;
+                name = data.Animations.Items[0].Name;
             }
 
-            if (skeletonData.FindAnimation(animationName) == null) {
-                SpineRemoteLog.Error($"找不到动画: {animationName}");
-                return;
+            if (data.FindAnimation(name) == null) {
+                var available = new List<string>();
+
+                foreach (var animation in data.Animations) {
+                    available.Add(animation.Name);
+                }
+
+                throw new InvalidOperationException($"找不到动画“{name}”。可用动画：{string.Join(", ", available)}。留空可播放第一个动画。");
             }
 
-            animationState.SetAnimation(0, animationName, options.loop);
+            state.SetAnimation(0, name, options.loop);
         }
 
-        private static Spine.AnimationState GetAnimationState(Component skeletonComponent) {
-            return skeletonComponent switch {
-                SkeletonGraphic graphic => graphic.AnimationState,
-                SkeletonAnimation animation => animation.AnimationState,
-                _ => null
-            };
-        }
+        private static Material CreateMaterial(Shader customShader, bool premultiplyAlpha, bool isUI) {
+            Material material;
 
-        private static SkeletonData GetSkeletonData(Component skeletonComponent) {
-            return skeletonComponent switch {
-                SkeletonGraphic graphic => graphic.Skeleton?.Data,
-                SkeletonAnimation animation => animation.Skeleton?.Data,
-                _ => null
-            };
-        }
+            if (customShader != null) {
+                material = new Material(customShader);
+            } else {
+                // 四份小材质直接引用默认 Shader 和所需变体，Resources 会随构建保留它们。
+                var path = $"SpineRemoteLoader/{(isUI ? "UI" : "Scene")}{(premultiplyAlpha ? "Pma" : "Straight")}";
+                var template = Resources.Load<Material>(path);
 
-        private static Shader ResolveShader(SpineRemoteLoadOptions options) {
-            if (options.spineShader != null) {
-                return options.spineShader;
+                if (template == null || template.shader == null) {
+                    throw new InvalidOperationException(
+                        $"默认材质缺失：Resources/{path}。请完整导入 SpineRemoteLoader 和 spine-unity。");
+                }
+
+                material = new Material(template);
             }
 
-            var shaderName = options.renderMode == ESpineRenderMode.Animation
-                ? "Spine/Skeleton"
-                : "Spine/SkeletonGraphic";
+            if (material.HasProperty("_StraightAlphaInput")) {
+                material.SetFloat("_StraightAlphaInput", premultiplyAlpha ? 0f : 1f);
 
-            var shader = Shader.Find(shaderName);
-
-            if (shader == null) {
-                SpineRemoteLog.Error($"找不到 Shader: {shaderName}，请通过 options.spineShader 指定。");
+                if (!premultiplyAlpha) {
+                    material.EnableKeyword("_STRAIGHT_ALPHA_INPUT");
+                } else {
+                    material.DisableKeyword("_STRAIGHT_ALPHA_INPUT");
+                }
             }
 
-            return shader;
+            if (isUI && material.HasProperty("_CanvasGroupCompatible")) {
+                material.SetFloat("_CanvasGroupCompatible", 1f);
+                material.EnableKeyword("_CANVAS_GROUP_COMPATIBLE");
+            }
+
+            return material;
+        }
+
+        // SkeletonDataAsset 会吞掉解析异常。只在失败后重新诊断，正常加载不会重复解析。
+        private static string DescribeSkeletonFailure(SpineRemoteCacheEntry entry, Atlas atlas, float scale) {
+            var binary = entry.skeletonData.name.EndsWith(".skel", StringComparison.Ordinal);
+            string version = null;
+            var reason = "Spine 未返回有效的骨骼数据。";
+
+            try {
+                var loader = new AtlasAttachmentLoader(atlas);
+
+                if (binary) {
+                    using var stream = new MemoryStream(entry.skeletonData.bytes);
+                    version = SkeletonBinary.GetVersionString(stream);
+                    stream.Position = 0;
+                    new SkeletonBinary(loader) { Scale = scale }.ReadSkeletonData(stream);
+                } else {
+                    var text = entry.skeletonData.text;
+                    var match = Regex.Match(text, "\"spine\"\\s*:\\s*\"([^\"]+)\"");
+
+                    if (match.Success) {
+                        version = match.Groups[1].Value;
+                    }
+
+                    using var reader = new StringReader(text);
+                    new SkeletonJson(loader) { Scale = scale }.ReadSkeletonData(reader);
+                }
+            } catch (Exception e) {
+                reason = e.Message;
+
+                while (e.InnerException != null) {
+                    e = e.InnerException;
+                    reason += " → " + e.Message;
+                }
+            }
+
+            var url = string.IsNullOrEmpty(entry.sourceUrl) ? entry.skeletonData.name
+                : SpineRemoteFetcher.WithExtension(entry.sourceUrl, binary ? "skel" : "json");
+            return
+                $"骨骼解析失败：{url}\n格式：{(binary ? ".skel" : ".json")}；导出版本：{version ?? "未能读取"}；本库支持：Spine 4.2。\n原因：{reason}\n请确认骨骼、atlas 和图片来自同一次导出，且导出版本与项目内运行时一致。";
+        }
+
+        // 按 atlas 的完整页名绑定，目录不同但文件名相同的图集页也不会混淆。
+        private sealed class PageTextureLoader : TextureLoader {
+            private readonly Material[] m_Materials;
+            public PageTextureLoader(Material[] materials) => m_Materials = materials;
+
+            public void Load(AtlasPage page, string path) {
+                var name = page.name.Substring(0, page.name.LastIndexOf('.'));
+
+                foreach (var material in m_Materials) {
+                    if (material.name != name) {
+                        continue;
+                    }
+
+                    page.rendererObject = material;
+
+                    if (page.width == 0 || page.height == 0) {
+                        page.width = material.mainTexture.width;
+                        page.height = material.mainTexture.height;
+                    }
+
+                    return;
+                }
+
+                throw new FormatException($"图集页“{page.name}”没有匹配的纹理。");
+            }
+
+            public void Unload(object texture) {
+            }
         }
 
         private static bool ResolvePremultiplyAlpha(SpineRemoteLoadOptions options, string atlasText) {
             return options.pmaMode switch {
-                ESpinePmaMode.ForceOn => true,
-                ESpinePmaMode.ForceOff => false,
+                SpinePmaMode.ForceOn => true,
+                SpinePmaMode.ForceOff => false,
                 _ => SpineAtlasPageParser.DetectPremultiplyAlpha(atlasText)
             };
-        }
-
-        private static void ResetTransform(Transform transform) {
-            transform.localPosition = Vector3.zero;
-            transform.localRotation = Quaternion.identity;
-            transform.localScale = Vector3.one;
         }
     }
 }

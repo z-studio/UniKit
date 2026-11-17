@@ -1,69 +1,57 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
+using Spine;
+using Spine.Unity;
 
-namespace ZStudio.SpineRemoteLoader {
-    /// <summary>
-    /// 解析 .atlas 文件，提取其中引用的图集页文件名（用于决定下载哪些 png）。
-    ///
-    /// 重要：这里的页名规则必须与真正的消费者 <c>spine-unity</c> 的
-    /// <c>SpineAtlasAsset.CreateRuntimeInstance(TextAsset, Texture2D[], ...)</c> 完全一致——
-    /// 后者内部同样以「行以 .png 结尾」为页头、并按去扩展名后的名字（忽略大小写）匹配 <c>Texture2D.name</c>。
-    /// 因此本解析器刻意采用相同的朴素规则；切勿改成"更聪明/更通用"的解析（如 spine 原生 Atlas 的空行分隔规则），
-    /// 否则会与 CreateRuntimeInstance 的页名集合脱钩，触发 "Could not find matching atlas page" 异常。
-    /// </summary>
+namespace ZStudio.Unikit.SpineRemoteLoader {
+    /// <summary>使用 Spine 自己的 atlas 解析器读取页名，避免把带 .png 的区域名当成图片页。</summary>
     public static class SpineAtlasPageParser {
-        /// <summary>返回不含扩展名的页名列表，按出现顺序。</summary>
+        /// <summary>返回不含扩展名的页名，保持原来的公开接口。</summary>
         public static List<string> GetPageNames(string atlasText) {
-            var result = new List<string>();
+            var names = GetPageFileNames(atlasText);
 
-            if (string.IsNullOrEmpty(atlasText)) {
-                return result;
+            for (var i = 0; i < names.Count; i++) {
+                names[i] = names[i].Substring(0, names[i].Length - 4);
             }
 
-            var normalized = atlasText.Replace("\r", "");
-            var lines = normalized.Split('\n');
+            return names;
+        }
 
-            foreach (var raw in lines) {
-                var line = raw.Trim();
+        // 下载时保留完整文件名，包括目录和扩展名的大小写。
+        internal static List<string> GetPageFileNames(string atlasText) {
+            var atlas = ReadAtlas(atlasText);
+            var names = new List<string>();
 
-                if (line.Length == 0) {
-                    continue;
+            foreach (var page in atlas.Pages) {
+                if (!page.name.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) {
+                    throw new FormatException($"图集页“{page.name}”不是 PNG，本库只支持 PNG 图集页。");
                 }
 
-                // 属性行形如 "size: 1024,1024"，含冒号；页头行是纯文件名。
-                if (line.Contains(":")) {
-                    continue;
-                }
-
-                if (line.EndsWith(".png")) {
-                    result.Add(line.Substring(0, line.Length - ".png".Length));
-                }
+                names.Add(page.name);
             }
 
-            return result;
+            return names;
         }
 
         /// <summary>探测 atlas 是否声明了预乘 Alpha（pma: true）。</summary>
         public static bool DetectPremultiplyAlpha(string atlasText) {
-            if (string.IsNullOrEmpty(atlasText)) {
-                return false;
-            }
+            var atlas = ReadAtlas(atlasText);
 
-            var normalized = atlasText.Replace("\r", "");
-            var lines = normalized.Split('\n');
-
-            foreach (var raw in lines) {
-                var line = raw.Trim();
-
-                if (line.StartsWith("pma:")) {
-                    var value = line.Substring("pma:".Length).Trim();
-
-                    if (value.Equals("true", System.StringComparison.OrdinalIgnoreCase)) {
-                        return true;
-                    }
+            foreach (var page in atlas.Pages) {
+                if (page.pma) {
+                    return true;
                 }
             }
 
             return false;
+        }
+
+        private static Atlas ReadAtlas(string text) {
+            using var reader = new StringReader((text ?? string.Empty).TrimStart('\uFEFF'));
+            
+            // 这里只读元数据，无需创建或加载任何 Unity 纹理。
+            return new Atlas(reader, string.Empty, new NoOpTextureLoader());
         }
     }
 }

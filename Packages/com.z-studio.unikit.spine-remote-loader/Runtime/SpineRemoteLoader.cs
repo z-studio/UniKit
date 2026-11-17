@@ -1,42 +1,36 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 
-namespace ZStudio.SpineRemoteLoader {
+namespace ZStudio.Unikit.SpineRemoteLoader {
     /// <summary>
-    /// Spine 远程资源加载器的编排层：协调下载（<see cref="SpineRemoteFetcher"/>）、
-    /// 资源构建（<see cref="SpineAssetFactory"/>）与内存缓存（<see cref="SpineRemoteCache"/>），
-    /// 并管理共享资源的引用计数生命周期。
-    /// 仅在主线程调用（内部字典无锁，且 Unity 对象创建必须在主线程）。
+    /// 入口：下载资源 → 复用内存缓存 → 创建并播放。
+    /// 简单用法用 Shared；需要独立缓存或下载器时再 new。所有方法在 Unity 主线程调用。
     /// </summary>
     public sealed class SpineRemoteLoader : ISpineRemoteLoader {
         private static SpineRemoteLoader s_Shared;
 
-        /// <summary>
-        /// 全局共享实例，方便快速调用。可被替换（set），便于注入自定义后端或在测试中替换。
-        /// 业务层应尽量依赖 <see cref="ISpineRemoteLoader"/> 接口而非直接耦合此静态访问。
-        /// </summary>
         public static SpineRemoteLoader Shared {
             get => s_Shared ??= new SpineRemoteLoader();
             set => s_Shared = value;
         }
 
         private readonly SpineRemoteCache m_Cache = new();
-        private readonly Dictionary<string, TaskCompletionSource<SpineRemoteCacheEntry>> m_DownloadingTasks = new();
-
+        private readonly Dictionary<string, PendingDownload> m_Downloads = new();
         private ISpineDownloader m_Downloader;
         private SpineRemoteFetcher m_Fetcher;
 
-        public SpineRemoteLoader() : this(null) { }
-
-        public SpineRemoteLoader(ISpineDownloader downloader) {
-            m_Downloader = downloader ?? new UnityWebRequestSpineDownloader();
-            m_Fetcher = new SpineRemoteFetcher(m_Downloader);
+        public SpineRemoteLoader() : this(null) {
         }
 
-        /// <summary>下载后端，可注入自定义实现（如 Best.HTTP）。设为 null 时回退到默认实现。</summary>
+        public SpineRemoteLoader(ISpineDownloader downloader) {
+            Downloader = downloader;
+        }
+
+        /// <summary>高级用法：替换下载器。设为 null 恢复 UnityWebRequest。</summary>
         public ISpineDownloader Downloader {
             get => m_Downloader;
             set {
@@ -45,224 +39,283 @@ namespace ZStudio.SpineRemoteLoader {
             }
         }
 
-        // 关闭域重载（Enter Play Mode without Domain Reload）时，静态状态不会自动清空，
-        // 这里在进入播放模式时主动重置共享实例，避免缓存残留已销毁对象的引用。
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetSharedOnEnterPlayMode() {
             s_Shared?.ReleaseAll();
             s_Shared = null;
         }
 
-        public async Awaitable<SpineRemoteLoadResult> LoadAndPlayAsync(SpineRemoteLoadOptions options) {
-            var validationError = Validate(options, requireParent: true);
+        /// <summary>最简入口：传地址和父节点即可。动画名留空时播放第一个动画。</summary>
+        public Awaitable<SpineRemoteLoadResult> LoadAndPlayAsync(string url,
+            Transform parent,
+            string animationName = null,
+            CancellationToken cancellationToken = default) {
+            return LoadAndPlayAsync(new SpineRemoteLoadOptions {
+                url = url, parent = parent, animationName = animationName, cancellationToken = cancellationToken
+            });
+        }
 
-            if (validationError != null) {
-                return SpineRemoteLoadResult.Fail(validationError);
+        public async Awaitable<SpineRemoteLoadResult> LoadAndPlayAsync(SpineRemoteLoadOptions options) {
+            options = options?.Snapshot();
+            var error = Validate(options, requireParent: true);
+
+            if (error != null) {
+                return SpineRemoteLoadResult.Fail(error);
             }
 
-            var cacheKey = BuildCacheKey(options);
+            var cacheKey = GetCacheKey(options);
+            SpineRemoteCacheEntry entry = null;
 
             try {
-                var entry = await GetOrBuildEntryAsync(options, cacheKey);
+                // 本次调用也持有一份引用，确保下载完成到创建实例之间，资源不会被清理。
+                entry = await GetEntryAsync(options, cacheKey);
+                options.cancellationToken.ThrowIfCancellationRequested();
 
-                if (entry == null) {
-                    return SpineRemoteLoadResult.Fail("Spine 资源下载或解析失败", cacheKey);
+                // 下载期间父节点可能已被销毁。
+                if (options.parent == null) {
+                    return SpineRemoteLoadResult.Fail("父节点已被销毁，无法创建 Spine。", cacheKey);
                 }
 
-                return CreateAndPlay(entry, options, cacheKey);
+                return SpineAssetFactory.CreateInstance(entry, options, cacheKey);
             } catch (OperationCanceledException) {
                 return SpineRemoteLoadResult.Canceled(cacheKey);
             } catch (Exception e) {
-                SpineRemoteLog.Error($"LoadAndPlayAsync 异常: {e}");
                 return SpineRemoteLoadResult.Fail(e.Message, cacheKey);
+            } finally {
+                entry?.Release();
             }
         }
 
         public async Awaitable<bool> PrewarmAsync(SpineRemoteLoadOptions options) {
-            var validationError = Validate(options, requireParent: false);
+            options = options?.Snapshot();
+            var error = Validate(options, requireParent: false);
 
-            if (validationError != null) {
-                SpineRemoteLog.Error(validationError);
+            if (error != null) {
+                SpineRemoteLog.Error(error);
                 return false;
             }
 
-            var cacheKey = BuildCacheKey(options);
+            // 预热的目的就是保留缓存，即使原配置关闭了缓存也应写入。
+            options.useMemoryCache = true;
+            SpineRemoteCacheEntry entry = null;
 
             try {
-                var entry = await GetOrBuildEntryAsync(options, cacheKey);
-                return entry != null;
+                entry = await GetEntryAsync(options, GetCacheKey(options));
+                return true;
             } catch (OperationCanceledException) {
                 return false;
             } catch (Exception e) {
-                SpineRemoteLog.Error($"PrewarmAsync 异常: {e}");
+                SpineRemoteLog.Error($"预热失败：{e.Message}");
                 return false;
+            } finally {
+                entry?.Release();
             }
         }
 
         public SpineRemoteLoadResult CreateInstance(string cacheKey, SpineRemoteLoadOptions options) {
-            if (options == null) {
-                return SpineRemoteLoadResult.Fail("options 不能为空", cacheKey);
+            options = options?.Snapshot();
+            var error = Validate(options, requireParent: true, requireUrl: false);
+
+            if (error != null) {
+                return SpineRemoteLoadResult.Fail(error, cacheKey);
+            }
+
+            if (options.cancellationToken.IsCancellationRequested) {
+                return SpineRemoteLoadResult.Canceled(cacheKey);
             }
 
             if (!m_Cache.TryGet(cacheKey, out var entry)) {
-                return SpineRemoteLoadResult.Fail($"缓存不存在: {cacheKey}", cacheKey);
+                return SpineRemoteLoadResult.Fail("缓存不存在，请先加载或预热该资源。", cacheKey);
             }
 
-            if (options.parent == null) {
-                return SpineRemoteLoadResult.Fail("Parent 不能为空", cacheKey);
-            }
-
-            return CreateAndPlay(entry, options, cacheKey);
+            return SpineAssetFactory.CreateInstance(entry, options, cacheKey);
         }
 
-        public bool IsCached(string cacheKey) {
-            return m_Cache.Contains(cacheKey);
-        }
+        /// <summary>取得缓存键。可用于预热后创建实例、查询或清理指定缓存。</summary>
+        public static string GetCacheKey(SpineRemoteLoadOptions options) {
+            options = options?.Snapshot();
 
-        public void Release(SpineRemoteLoadResult result) {
-            if (result == null) {
-                return;
+            if (options == null || string.IsNullOrWhiteSpace(options.url)) {
+                throw new ArgumentException("请填写 Spine 资源地址。", nameof(options));
             }
 
-            if (result.gameObject != null) {
-                UnityEngine.Object.Destroy(result.gameObject);
-            }
+            // 用长度前缀区分字段，避免 URL 中的逗号或竖线造成键冲突。
+            var key = new StringBuilder();
+            AppendKeyPart(key, options.url);
+            key.Append((int)options.format).Append('|').Append((int)options.pmaMode).Append('|');
 
-            DestroyRuntimeAsset(result.skeletonDataAsset);
-            DestroyRuntimeAsset(result.atlasAsset);
-
-            if (result.materials != null) {
-                foreach (var material in result.materials) {
-                    DestroyRuntimeAsset(material);
+            if (options.pageImageUrls != null) {
+                foreach (var url in options.pageImageUrls) {
+                    AppendKeyPart(key, url?.Trim());
                 }
             }
 
-            // 递减共享资源引用；归零（且不再被缓存持有）时自动销毁纹理等共享资源。
-            result.entry?.Release();
+            return key.ToString();
         }
 
-        public void ReleaseCache(string cacheKey) {
-            m_Cache.Remove(cacheKey);
-        }
+        public bool IsCached(string cacheKey) => m_Cache.Contains(cacheKey);
 
-        public void ReleaseAll() {
-            m_Cache.Clear();
-        }
+        /// <summary>与 result.Dispose() 等效；重复释放安全。</summary>
+        public void Release(SpineRemoteLoadResult result) => result?.Dispose();
 
-        // ---------------------------------------------------------------------
+        public void ReleaseCache(string cacheKey) => m_Cache.Remove(cacheKey);
 
-        private async Awaitable<SpineRemoteCacheEntry> GetOrBuildEntryAsync(
-            SpineRemoteLoadOptions options,
-            string cacheKey
-        ) {
+        /// <summary>清空已完成的缓存；现有播放实例和进行中的下载不受影响。</summary>
+        public void ReleaseAll() => m_Cache.Clear();
+
+        private async Awaitable<SpineRemoteCacheEntry> GetEntryAsync(SpineRemoteLoadOptions options, string cacheKey) {
+            var token = options.cancellationToken;
+            token.ThrowIfCancellationRequested();
+
             if (options.useMemoryCache && m_Cache.TryGet(cacheKey, out var cached)) {
-                options.progress?.Report(1f);
-                return cached;
+                cached.Retain();
+
+                try {
+                    options.progress?.Report(1f);
+                    token.ThrowIfCancellationRequested();
+                    return cached;
+                } catch {
+                    cached.Release();
+                    throw;
+                }
             }
 
-            // 同一 cacheKey 正在下载时，复用同一个 TaskCompletionSource。
-            // Awaitable 实例会被池化，不能安全地多次 await；Task 支持多个并发 awaiter。
-            if (m_DownloadingTasks.TryGetValue(cacheKey, out var inFlight)) {
-                return await inFlight.Task;
+            if (!m_Downloads.TryGetValue(cacheKey, out var download)) {
+                download = new PendingDownload { users = 1 };
+                m_Downloads.Add(cacheKey, download);
+                download.task = DownloadEntryAsync(download, options, cacheKey);
+                // 所有调用者都取消后，下载器仍可能报告异常。此处只观察异常，不接触 Unity 对象。
+                _ = download.task.ContinueWith(task => { _ = task.Exception; },
+                    CancellationToken.None,
+                    TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+                    TaskScheduler.Default);
+            } else {
+                download.users++;
             }
-
-            var tcs = new TaskCompletionSource<SpineRemoteCacheEntry>();
-            m_DownloadingTasks[cacheKey] = tcs;
 
             try {
-                var entry = await BuildEntryInternalAsync(options, cacheKey);
+                // Task 可以供多个调用等待；Unity 的 Awaitable 不能重复 await。
+                // 每个调用只取消自己的等待，最后一个等待者离开时才取消实际下载。
+                var lastProgress = -1f;
 
-                if (entry != null && options.useMemoryCache && !m_Cache.Contains(cacheKey)) {
+                while (!download.task.IsCompleted) {
+                    token.ThrowIfCancellationRequested();
+
+                    if (download.progress != lastProgress) {
+                        lastProgress = download.progress;
+                        options.progress?.Report(lastProgress);
+                    }
+
+                    await Awaitable.NextFrameAsync(token);
+                }
+
+                var entry = await download.task;
+                token.ThrowIfCancellationRequested();
+                options.progress?.Report(1f);
+                token.ThrowIfCancellationRequested();
+
+                if (options.useMemoryCache) {
                     m_Cache.Add(entry);
                 }
 
-                tcs.TrySetResult(entry);
+                entry.Retain();
                 return entry;
-            } catch (OperationCanceledException) {
-                tcs.TrySetCanceled();
-                throw;
-            } catch (Exception e) {
-                tcs.TrySetException(e);
-                throw;
             } finally {
-                m_DownloadingTasks.Remove(cacheKey);
-            }
-        }
+                download.users--;
 
-        private async Awaitable<SpineRemoteCacheEntry> BuildEntryInternalAsync(
-            SpineRemoteLoadOptions options,
-            string cacheKey
-        ) {
-            var fetcher = m_Fetcher;
-            var raw = await fetcher.FetchAsync(options);
+                if (download.users == 0) {
+                    m_Downloads.Remove(cacheKey);
 
-            if (raw == null || !raw.IsValid()) {
-                return null;
-            }
-
-            return SpineAssetFactory.BuildEntry(raw, options, cacheKey);
-        }
-
-        private SpineRemoteLoadResult CreateAndPlay(
-            SpineRemoteCacheEntry entry,
-            SpineRemoteLoadOptions options,
-            string cacheKey
-        ) {
-            var result = SpineAssetFactory.CreateInstance(entry, options, cacheKey);
-
-            if (!result.success) {
-                // 创建失败：若该条目未被缓存持有（refCount 仍为 0），主动销毁，避免共享资源泄漏。
-                if (!m_Cache.Contains(cacheKey)) {
-                    entry.DestroyShared();
-                }
-
-                return result;
-            }
-
-            entry.Retain();
-            SpineAssetFactory.Play(result, options);
-            return result;
-        }
-
-        private static string BuildCacheKey(SpineRemoteLoadOptions options) {
-            // 键须覆盖所有影响共享条目内容的字段：url、格式、PMA 模式、自定义图集页地址。
-            var sb = new StringBuilder();
-            sb.Append(options.url).Append('|').Append(options.format).Append('|').Append(options.pmaMode);
-
-            if (options.pageImageUrls != null && options.pageImageUrls.Length > 0) {
-                sb.Append("|img:");
-
-                for (var i = 0; i < options.pageImageUrls.Length; i++) {
-                    if (i > 0) {
-                        sb.Append(',');
+                    if (download.finished) {
+                        download.Dispose();
+                    } else {
+                        download.cancellation.Cancel();
                     }
-
-                    sb.Append(options.pageImageUrls[i]);
                 }
             }
-
-            return sb.ToString();
         }
 
-        private static string Validate(SpineRemoteLoadOptions options, bool requireParent) {
+        private async Task<SpineRemoteCacheEntry> DownloadEntryAsync(PendingDownload download,
+            SpineRemoteLoadOptions options,
+            string cacheKey) {
+            try {
+                var downloadOptions = options.Snapshot();
+                downloadOptions.cancellationToken = download.cancellation.Token;
+                downloadOptions.progress = download;
+                var raw = await m_Fetcher.FetchAsync(downloadOptions);
+                downloadOptions.cancellationToken.ThrowIfCancellationRequested();
+                download.entry = SpineAssetFactory.BuildEntry(raw, downloadOptions, cacheKey);
+                
+                // 下载任务持有一份引用，等所有等待者取走结果后再释放。
+                download.entry.Retain();
+                return download.entry;
+            } finally {
+                download.finished = true;
+
+                if (download.users == 0) {
+                    download.Dispose();
+                }
+            }
+        }
+
+        private static void AppendKeyPart(StringBuilder key, string value) {
+            value ??= string.Empty;
+            key.Append(value.Length).Append(':').Append(value).Append('|');
+        }
+
+        private static string Validate(SpineRemoteLoadOptions options, bool requireParent, bool requireUrl = true) {
             if (options == null) {
-                return "options 不能为空";
+                return "加载配置不能为空。通常只需要设置 url 和 parent。";
             }
 
-            if (string.IsNullOrWhiteSpace(options.url)) {
-                return "Url 不能为空";
+            if (requireUrl && string.IsNullOrWhiteSpace(options.url)) {
+                return "请填写 Spine 资源地址，例如 https://example.com/spine/hero.skel。";
+            }
+
+            if (requireUrl) {
+                var path = SpineRemoteFetcher.WithoutUrlSuffix(options.url);
+
+                if (path.EndsWith("/") || path.EndsWith(".atlas", StringComparison.OrdinalIgnoreCase)
+                                       || path.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) {
+                    return "请填写骨骼文件地址（.skel / .json）或不含扩展名的基础地址，不能填写目录、atlas 或 png 地址。";
+                }
             }
 
             if (requireParent && options.parent == null) {
-                return "Parent 不能为空";
+                return "请指定父节点 parent。组件方式可直接使用挂载它的物体。";
+            }
+
+            if (requireParent && options.renderMode == SpineRenderMode.Graphic
+                              && options.parent.GetComponentInParent<Canvas>(true) == null) {
+                return "UI 模式需要放在 Canvas 下。请调整父节点，或将渲染模式设为自动/场景。";
+            }
+
+            if (options.timeoutSeconds <= 0 || options.retryCount < 0 || options.retryIntervalSeconds < 0f
+                || float.IsNaN(options.retryIntervalSeconds) || float.IsInfinity(options.retryIntervalSeconds)) {
+                return "超时秒数必须大于 0，重试次数和重试间隔不能小于 0。";
+            }
+
+            if (options.scale < 0f || float.IsNaN(options.scale) || float.IsInfinity(options.scale)) {
+                return "骨骼缩放必须是有限的非负数；填 0 使用 Spine 默认值 0.01。";
             }
 
             return null;
         }
 
-        private static void DestroyRuntimeAsset(UnityEngine.Object asset) {
-            if (asset != null) {
-                UnityEngine.Object.Destroy(asset);
+        // 只负责一次共享下载的状态。调用者不需要接触引用计数或下载任务。
+        private sealed class PendingDownload : IProgress<float>, IDisposable {
+            public readonly CancellationTokenSource cancellation = new();
+            public Task<SpineRemoteCacheEntry> task;
+            public SpineRemoteCacheEntry entry;
+            public int users;
+            public float progress;
+            public bool finished;
+
+            public void Report(float value) => progress = value;
+
+            public void Dispose() {
+                entry?.Release();
+                cancellation.Dispose();
             }
         }
     }
