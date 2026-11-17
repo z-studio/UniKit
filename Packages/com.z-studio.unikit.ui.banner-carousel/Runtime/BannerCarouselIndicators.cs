@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace ZStudio.UniKit.UI {
+namespace ZStudio.UniKit.UI.BannerCarousel {
     /// <summary>
     /// 根据轮播页数生成可点击的指示器，并同步选中状态与停留进度。
     /// 可指定按钮模板来自定义外观；关闭自动布局后可保留模板布局或交由布局组件排列。

@@ -1,7 +1,7 @@
 using Spine.Unity;
 using UnityEngine;
 
-namespace ZStudio.UniKit.UI.Spine {
+namespace ZStudio.UniKit.UI.BannerCarousel.Spine {
     /// <summary>可选的 Spine 4.2 页面适配器，挂在复合页面中各个 SkeletonGraphic 所在的物体上。</summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(SkeletonGraphic))]

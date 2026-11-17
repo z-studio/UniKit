@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace ZStudio.UniKit.UI.Samples {
+namespace ZStudio.UniKit.UI.BannerCarousel.Samples {
     /// <summary>只依赖 UGUI 的最小接入示例，运行时创建轮播、按钮和指示器。</summary>
     public sealed class MinimalDemo : MonoBehaviour {
         [SerializeField]
@@ -12,7 +12,7 @@ namespace ZStudio.UniKit.UI.Samples {
         private Button m_Previous, m_PauseResume, m_Next;
 
         [SerializeField]
-        private BannerCarousel m_Carousel;
+        private UI.BannerCarousel.BannerCarousel m_Carousel;
 
         [SerializeField]
         private TextMeshProUGUI m_Status;

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ZStudio.UniKit.UI {
+namespace ZStudio.UniKit.UI.BannerCarousel {
     /// <summary>页面可选的生命周期扩展，轮播会收集并调用页面子层级中的组件（包括未激活节点）。</summary>
     public abstract class BannerPageBehaviour : MonoBehaviour {
         /// <summary>

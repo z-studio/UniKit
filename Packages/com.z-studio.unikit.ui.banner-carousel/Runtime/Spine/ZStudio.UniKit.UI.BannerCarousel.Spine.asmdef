@@ -1,6 +1,6 @@
 {
     "name": "ZStudio.UniKit.UI.BannerCarousel.Spine",
-    "rootNamespace": "ZStudio.UniKit.UI",
+    "rootNamespace": "ZStudio.UniKit.UI.BannerCarousel",
     "references": [
         "ZStudio.UniKit.UI.BannerCarousel",
         "spine-unity",
