@@ -6,7 +6,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.Scripting;
 using UnityEngine.UI;
 
-namespace ZStudio.UniKit.UI {
+namespace ZStudio.UniKit.UI.SafeArea {
     /// <summary>
     /// 驱动 RectTransform，使其适配设备安全区域的组件。
     /// </summary>
@@ -30,27 +30,27 @@ namespace ZStudio.UniKit.UI {
         public struct EdgeInsets {
             [Min(0)]
             [Tooltip("相对于参考方向的上边缘。")]
-            public float Top;
+            public float top;
 
             [Min(0)]
             [Tooltip("相对于参考方向的右边缘。")]
-            public float Right;
+            public float right;
 
             [Min(0)]
             [Tooltip("相对于参考方向的下边缘。")]
-            public float Bottom;
+            public float bottom;
 
             [Min(0)]
             [Tooltip("相对于参考方向的左边缘。")]
-            public float Left;
+            public float left;
 
             public static EdgeInsets Zero => default;
 
             public readonly bool Approximately(in EdgeInsets other) =>
-                Mathf.Approximately(Top, other.Top)
-                && Mathf.Approximately(Right, other.Right)
-                && Mathf.Approximately(Bottom, other.Bottom)
-                && Mathf.Approximately(Left, other.Left);
+                Mathf.Approximately(top, other.top)
+                && Mathf.Approximately(right, other.right)
+                && Mathf.Approximately(bottom, other.bottom)
+                && Mathf.Approximately(left, other.left);
         }
 
         /// <summary>
@@ -131,10 +131,10 @@ namespace ZStudio.UniKit.UI {
             out float screenLeft
         ) {
             float[] referenceValues = {
-                referenceInsets.Top,
-                referenceInsets.Right,
-                referenceInsets.Bottom,
-                referenceInsets.Left
+                referenceInsets.top,
+                referenceInsets.right,
+                referenceInsets.bottom,
+                referenceInsets.left
             };
 
             int normalizedShift = (shift % 4 + 4) % 4;

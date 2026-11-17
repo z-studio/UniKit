@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Scripting;
 
-namespace ZStudio.UniKit.UI {
+namespace ZStudio.UniKit.UI.SafeArea {
     /// <summary>
     /// 在选定边缘上，将子对象的 <see cref="RectTransform"/> 从其布局基准向外扩展。
     /// </summary>
