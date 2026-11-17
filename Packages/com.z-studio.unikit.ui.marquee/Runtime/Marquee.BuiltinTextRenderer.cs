@@ -1,7 +1,7 @@
 using TMPro;
 using UnityEngine;
 
-namespace ZStudio.UniKit.UI {
+namespace ZStudio.UniKit.UI.Marquee {
     [RequireComponent(typeof(RectTransform))]
     public partial class Marquee {
         // ----------------------------------------------------------------
@@ -33,7 +33,7 @@ namespace ZStudio.UniKit.UI {
                     return Vector2.zero;
                 }
 
-                string content = seg.Text ?? "";
+                string content = seg.text ?? "";
                 tmp.textWrappingMode = TextWrappingModes.NoWrap;
                 tmp.overflowMode = TextOverflowModes.Overflow;
                 tmp.text = content;

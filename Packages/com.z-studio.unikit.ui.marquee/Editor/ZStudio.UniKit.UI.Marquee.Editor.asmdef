@@ -1,6 +1,6 @@
 {
     "name": "ZStudio.UniKit.UI.Marquee.Editor",
-    "rootNamespace": "ZStudio.UniKit.UI",
+    "rootNamespace": "ZStudio.UniKit.UI.Marquee",
     "references": [
         "ZStudio.UniKit.UI.Marquee"
     ],

@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-namespace ZStudio.UniKit.UI {
+namespace ZStudio.UniKit.UI.Marquee {
     /// <summary>
     /// 挂在跑马灯内容（或无缝单元）上的点击转发器，
     /// 收到点击后回调到所属 <see cref="Marquee"/>。

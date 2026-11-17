@@ -3,22 +3,22 @@ using System.Collections.Generic;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace ZStudio.UniKit.UI {
+namespace ZStudio.UniKit.UI.Marquee {
     /// <summary>负责片段测量、水平布局与视图所有权；不决定条目顺序、次数或播放进度。</summary>
     internal sealed class MarqueeContentLayout : IDisposable {
         internal sealed class Unit {
-            public MarqueeItemData Item;
-            public int SourceIndex;
-            public RectTransform Root;
-            public MarqueeClickRelay Relay;
-            public long Occurrence;
-            internal readonly List<SegmentView> Views = new();
+            public MarqueeItemData item;
+            public int sourceIndex;
+            public RectTransform root;
+            public MarqueeClickRelay relay;
+            public long occurrence;
+            internal readonly List<SegmentView> views = new();
         }
 
         internal struct SegmentView {
-            public RectTransform View;
-            public IMarqueeSegmentRenderer Renderer;
-            public Vector2 Size;
+            public RectTransform view;
+            public IMarqueeSegmentRenderer renderer;
+            public Vector2 size;
         }
 
         private readonly Marquee m_Owner;
@@ -40,25 +40,25 @@ namespace ZStudio.UniKit.UI {
             m_Pool.gameObject.SetActive(false);
             m_Track = CreateRoot("MarqueeTrack", viewport);
             SequentialUnit = CreateUnit("MarqueeContent", viewport);
-            SequentialUnit.Root.gameObject.SetActive(false);
+            SequentialUnit.root.gameObject.SetActive(false);
         }
 
         public Unit AcquireUnit() {
             Unit unit = m_Units.Count > 0 ? m_Units.Pop() : CreateUnit("MarqueeUnit", m_Track);
-            unit.Root.SetParent(m_Track, false);
-            unit.Root.gameObject.SetActive(true);
+            unit.root.SetParent(m_Track, false);
+            unit.root.gameObject.SetActive(true);
             return unit;
         }
 
         public void ReleaseUnit(Unit unit) {
             ClearUnit(unit);
-            unit.Root.gameObject.SetActive(false);
-            unit.Root.SetParent(m_Pool, false);
+            unit.root.gameObject.SetActive(false);
+            unit.root.SetParent(m_Pool, false);
             m_Units.Push(unit);
         }
 
         public Vector2 Measure(MarqueeItemData item, float spacing, bool ignoreTimeScale) {
-            if (item?.Segments == null) {
+            if (item?.segments == null) {
                 return Vector2.zero;
             }
 
@@ -66,7 +66,7 @@ namespace ZStudio.UniKit.UI {
             int count = 0;
             var context = new MarqueeRenderContext(m_Viewport, true, ignoreTimeScale);
 
-            foreach (var segment in item.Segments) {
+            foreach (var segment in item.segments) {
                 if (segment == null) {
                     continue;
                 }
@@ -91,7 +91,7 @@ namespace ZStudio.UniKit.UI {
                     } finally {
                         // 绑定失败的视图状态未知，销毁；正常测量视图归还共享池。
                         if (succeeded) {
-                            Recycle(new SegmentView { View = view, Renderer = renderer });
+                            Recycle(new SegmentView { view = view, renderer = renderer });
                         } else {
                             Discard(renderer, view);
                         }
@@ -112,7 +112,7 @@ namespace ZStudio.UniKit.UI {
         public Vector2 Bind(Unit unit, MarqueeItemData item, int index, float spacing, bool ignoreTimeScale) {
             ClearUnit(unit);
 
-            if (item?.Segments == null) {
+            if (item?.segments == null) {
                 return Vector2.zero;
             }
 
@@ -120,7 +120,7 @@ namespace ZStudio.UniKit.UI {
             float width = 0f, height = 0f;
 
             try {
-                foreach (var segment in item.Segments) {
+                foreach (var segment in item.segments) {
                     if (segment == null) {
                         continue;
                     }
@@ -135,16 +135,16 @@ namespace ZStudio.UniKit.UI {
                     var view = AcquireView(renderer);
 
                     // 在调用外部代码前登记所有权，失败时不会留下游离节点。
-                    var entry = new SegmentView { View = view, Renderer = renderer };
-                    unit.Views.Add(entry);
-                    view.SetParent(unit.Root, false);
+                    var entry = new SegmentView { view = view, renderer = renderer };
+                    unit.views.Add(entry);
+                    view.SetParent(unit.root, false);
                     AlignCenter(view);
                     Vector2 size = ValidateSize(BindView(renderer, view, segment, context));
                     view.sizeDelta = size;
-                    entry.Size = size;
-                    unit.Views[^1] = entry;
+                    entry.size = size;
+                    unit.views[^1] = entry;
 
-                    if (unit.Views.Count > 1) {
+                    if (unit.views.Count > 1) {
                         width += Mathf.Max(0f, spacing);
                     }
 
@@ -153,27 +153,27 @@ namespace ZStudio.UniKit.UI {
                 }
             } catch {
                 // 半绑定视图不能再进入池，否则下一条内容可能继承错误状态。
-                foreach (var entry in unit.Views) {
-                    Discard(entry.Renderer, entry.View);
+                foreach (var entry in unit.views) {
+                    Discard(entry.renderer, entry.view);
                 }
 
-                unit.Views.Clear();
+                unit.views.Clear();
                 throw;
             }
 
             float cursor = -width * 0.5f;
 
-            foreach (var entry in unit.Views) {
-                entry.View.anchoredPosition = new Vector2(cursor + entry.Size.x * 0.5f, 0f);
-                cursor += entry.Size.x + Mathf.Max(0f, spacing);
-                entry.View.gameObject.SetActive(true);
+            foreach (var entry in unit.views) {
+                entry.view.anchoredPosition = new Vector2(cursor + entry.size.x * 0.5f, 0f);
+                cursor += entry.size.x + Mathf.Max(0f, spacing);
+                entry.view.gameObject.SetActive(true);
             }
 
-            unit.Item = item;
-            unit.SourceIndex = index;
-            unit.Root.sizeDelta = new Vector2(width, height);
-            unit.Relay.Bind(m_Owner, item, index);
-            return unit.Root.sizeDelta;
+            unit.item = item;
+            unit.sourceIndex = index;
+            unit.root.sizeDelta = new Vector2(width, height);
+            unit.relay.Bind(m_Owner, item, index);
+            return unit.root.sizeDelta;
         }
 
         public void ClearUnit(Unit unit) {
@@ -181,19 +181,19 @@ namespace ZStudio.UniKit.UI {
                 return;
             }
 
-            foreach (var entry in unit.Views) {
+            foreach (var entry in unit.views) {
                 Recycle(entry);
             }
 
-            unit.Views.Clear();
-            unit.Item = null;
+            unit.views.Clear();
+            unit.item = null;
 
-            if (unit.Relay != null) {
-                unit.Relay.Bind(null, null, -1);
+            if (unit.relay != null) {
+                unit.relay.Bind(null, null, -1);
             }
 
-            if (unit.Root != null) {
-                unit.Root.sizeDelta = Vector2.zero;
+            if (unit.root != null) {
+                unit.root.sizeDelta = Vector2.zero;
             }
         }
 
@@ -206,9 +206,9 @@ namespace ZStudio.UniKit.UI {
             m_IgnoreTimeScale = ignoreTimeScale;
 
             foreach (var unit in m_AllUnits) {
-                foreach (var entry in unit.Views) {
-                    if (entry.Renderer is IMarqueeSegmentTimeControl control) {
-                        control.SetTimeMode(entry.View, ignoreTimeScale);
+                foreach (var entry in unit.views) {
+                    if (entry.renderer is IMarqueeSegmentTimeControl control) {
+                        control.SetTimeMode(entry.view, ignoreTimeScale);
                     }
                 }
             }
@@ -219,8 +219,8 @@ namespace ZStudio.UniKit.UI {
                 ClearUnit(unit);
             }
 
-            if (SequentialUnit.Root != null) {
-                Object.Destroy(SequentialUnit.Root.gameObject);
+            if (SequentialUnit.root != null) {
+                Object.Destroy(SequentialUnit.root.gameObject);
             }
 
             if (m_Track != null) {
@@ -283,23 +283,23 @@ namespace ZStudio.UniKit.UI {
         }
 
         private void Recycle(SegmentView entry) {
-            if (entry.View == null) {
+            if (entry.view == null) {
                 return;
             }
 
             try {
-                entry.Renderer.OnRecycle(entry.View);
+                entry.renderer.OnRecycle(entry.view);
             } catch (Exception exception) {
                 // 清理一个扩展失败不能阻断其它片段的回收，也不能污染对象池。
                 Debug.LogException(exception, m_Owner);
-                entry.View.gameObject.SetActive(false);
-                Object.Destroy(entry.View.gameObject);
+                entry.view.gameObject.SetActive(false);
+                Object.Destroy(entry.view.gameObject);
                 return;
             }
 
-            entry.View.gameObject.SetActive(false);
-            entry.View.SetParent(m_Pool, false);
-            GetPool(entry.Renderer.Key).Push(entry.View);
+            entry.view.gameObject.SetActive(false);
+            entry.view.SetParent(m_Pool, false);
+            GetPool(entry.renderer.Key).Push(entry.view);
         }
 
         private void Discard(IMarqueeSegmentRenderer renderer, RectTransform view) {
@@ -328,7 +328,7 @@ namespace ZStudio.UniKit.UI {
 
         private Unit CreateUnit(string name, Transform parent) {
             var root = CreateRoot(name, parent);
-            var unit = new Unit { Root = root, Relay = root.gameObject.AddComponent<MarqueeClickRelay>() };
+            var unit = new Unit { root = root, relay = root.gameObject.AddComponent<MarqueeClickRelay>() };
             m_AllUnits.Add(unit);
             return unit;
         }

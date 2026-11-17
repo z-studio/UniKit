@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEditorInternal;
 using UnityEngine;
 
-namespace ZStudio.UniKit.UI.Editor {
+namespace ZStudio.UniKit.UI.Marquee.Editor {
     /// <summary>
     /// <see cref="MarqueeItemData"/> 的自定义抽屉：用可拖拽排序的列表 + 「+」类型下拉
     /// 直观配置 segments（文本 / 图片 / Spine 等任意混排）。单段即纯文本/纯图片，
@@ -70,9 +70,9 @@ namespace ZStudio.UniKit.UI.Editor {
                 }
 
                 body.y += line + k_Pad * 2f;
-                EditorGUI.PropertyField(body, property.FindPropertyRelative("ID"), new GUIContent("标识", "可选的业务标识"));
+                EditorGUI.PropertyField(body, property.FindPropertyRelative("id"), new GUIContent("标识", "可选的业务标识"));
                 body.y += line + k_Pad;
-                EditorGUI.PropertyField(body, property.FindPropertyRelative("Cycles"),
+                EditorGUI.PropertyField(body, property.FindPropertyRelative("cycles"),
                     new GUIContent("展示次数", "逐条模式：-1 无限，0 跳过，正数为展示次数；连续模式只区分 0 与非 0。"));
                 body.y += line + k_Pad * 2f;
 
@@ -80,7 +80,7 @@ namespace ZStudio.UniKit.UI.Editor {
                     body.height = line * 2f;
                     EditorGUI.HelpBox(body, "片段列表请单独选中对象编辑。", MessageType.Info);
                 } else {
-                    ReorderableList list = GetList(property, property.FindPropertyRelative("Segments"));
+                    ReorderableList list = GetList(property, property.FindPropertyRelative("segments"));
                     body.height = list.GetHeight();
                     list.DoList(body);
                 }
@@ -102,7 +102,7 @@ namespace ZStudio.UniKit.UI.Editor {
             height += line * 2f + k_Pad * 5f; // 标识与次数，分组间距
             height += property.serializedObject.isEditingMultipleObjects
                 ? line * 2f
-                : GetList(property, property.FindPropertyRelative("Segments")).GetHeight();
+                : GetList(property, property.FindPropertyRelative("segments")).GetHeight();
             return height;
         }
 
@@ -300,8 +300,8 @@ namespace ZStudio.UniKit.UI.Editor {
         }
 
         private static GUIContent BuildSummary(SerializedProperty property) {
-            string id = property.FindPropertyRelative("ID").stringValue;
-            SerializedProperty segs = property.FindPropertyRelative("Segments");
+            string id = property.FindPropertyRelative("id").stringValue;
+            SerializedProperty segs = property.FindPropertyRelative("segments");
 
             string body;
 

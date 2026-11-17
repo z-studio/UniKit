@@ -1,6 +1,6 @@
 {
     "name": "ZStudio.UniKit.UI.Marquee",
-    "rootNamespace": "ZStudio.UniKit.UI",
+    "rootNamespace": "ZStudio.UniKit.UI.Marquee",
     "references": [
         "Unity.TextMeshPro"
     ],

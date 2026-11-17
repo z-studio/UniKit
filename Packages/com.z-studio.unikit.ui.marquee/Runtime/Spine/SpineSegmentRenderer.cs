@@ -1,7 +1,7 @@
 using Spine.Unity;
 using UnityEngine;
 
-namespace ZStudio.UniKit.UI {
+namespace ZStudio.UniKit.UI.Marquee.Spine {
     /// <summary>
     /// Spine 的布局根节点与绘制子节点分离：根节点表示最终占位，子节点处理骨骼原点与缩放。
     /// 测量始终使用 setup pose；播放状态和动画首帧不会改变环形布局的周期长度。
@@ -32,17 +32,17 @@ namespace ZStudio.UniKit.UI {
             gate.Disarm();
             view.localScale = Vector3.one;
             sg.UnscaledTime = context.IgnoreTimeScale;
-            sg.enabled = seg.SkeletonDataAsset != null;
+            sg.enabled = seg.skeletonDataAsset != null;
             
-            if (seg.SkeletonDataAsset == null) {
+            if (seg.skeletonDataAsset == null) {
                 sg.AnimationState?.ClearTracks();
                 sg.skeletonDataAsset = null;
                 sg.Initialize(true);
                 return Vector2.zero;
             }
 
-            if (sg.skeletonDataAsset != seg.SkeletonDataAsset || sg.Skeleton == null) {
-                sg.skeletonDataAsset = seg.SkeletonDataAsset;
+            if (sg.skeletonDataAsset != seg.skeletonDataAsset || sg.Skeleton == null) {
+                sg.skeletonDataAsset = seg.skeletonDataAsset;
                 sg.Initialize(true);
             }
 
@@ -52,9 +52,9 @@ namespace ZStudio.UniKit.UI {
 
             sg.AnimationState.ClearTracks();
             
-            sg.Skeleton.SetSkin(string.IsNullOrEmpty(seg.SkinName)
-                ? sg.Skeleton.Data.DefaultSkin : sg.Skeleton.Data.FindSkin(seg.SkinName)
-                                                 ?? throw new System.ArgumentException($"Spine 皮肤不存在：{seg.SkinName}"));
+            sg.Skeleton.SetSkin(string.IsNullOrEmpty(seg.skinName)
+                ? sg.Skeleton.Data.DefaultSkin : sg.Skeleton.Data.FindSkin(seg.skinName)
+                                                 ?? throw new System.ArgumentException($"Spine 皮肤不存在：{seg.skinName}"));
             sg.Skeleton.SetToSetupPose();
             sg.timeScale = 0f;
 
@@ -74,7 +74,7 @@ namespace ZStudio.UniKit.UI {
                 boundsCenter = Vector2.Scale(new Vector2(0.5f, 0.5f) - child.pivot, boundsSize);
             }
 
-            Vector2 size = seg.Size;
+            Vector2 size = seg.size;
             
             if (size.x <= 0f) {
                 size.x = Mathf.Abs(boundsSize.x);
@@ -86,27 +86,27 @@ namespace ZStudio.UniKit.UI {
             
             child.pivot = new Vector2(0.5f, 0.5f);
             child.sizeDelta = size;
-            child.localScale = new Vector3(seg.Scale, seg.Scale, 1f);
-            child.anchoredPosition = -boundsCenter * seg.Scale;
+            child.localScale = new Vector3(seg.scale, seg.scale, 1f);
+            child.anchoredPosition = -boundsCenter * seg.scale;
 
             // 在绑定阶段验证，避免延迟门控在每帧 LateUpdate 中重复抛出同一异常。
-            if (!string.IsNullOrEmpty(seg.AnimationName) && sg.Skeleton.Data.FindAnimation(seg.AnimationName) == null) {
-                throw new System.ArgumentException($"Spine 动画不存在：{seg.AnimationName}");
+            if (!string.IsNullOrEmpty(seg.animationName) && sg.Skeleton.Data.FindAnimation(seg.animationName) == null) {
+                throw new System.ArgumentException($"Spine 动画不存在：{seg.animationName}");
             }
 
             if (!context.IsMeasuring) {
-                sg.timeScale = seg.TimeScale;
+                sg.timeScale = seg.timeScale;
                 
-                if (!string.IsNullOrEmpty(seg.AnimationName)) {
-                    if (seg.PlayWhenFullyVisible && context.Viewport != null) {
-                        gate.Arm(sg, context.Viewport, seg.AnimationName, seg.Loop, seg.TimeScale);
+                if (!string.IsNullOrEmpty(seg.animationName)) {
+                    if (seg.playWhenFullyVisible && context.Viewport != null) {
+                        gate.Arm(sg, context.Viewport, seg.animationName, seg.loop, seg.timeScale);
                     } else {
-                        sg.AnimationState.SetAnimation(0, seg.AnimationName, seg.Loop);
+                        sg.AnimationState.SetAnimation(0, seg.animationName, seg.loop);
                     }
                 }
             }
 
-            return size * Mathf.Abs(seg.Scale);
+            return size * Mathf.Abs(seg.scale);
         }
 
         public void SetTimeMode(RectTransform view, bool ignoreTimeScale) {

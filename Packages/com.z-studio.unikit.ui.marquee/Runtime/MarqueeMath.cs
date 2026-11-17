@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ZStudio.UniKit.UI {
+namespace ZStudio.UniKit.UI.Marquee {
     /// <summary>
     /// 播放模式：循环 或 单次
     /// </summary>
@@ -267,11 +267,13 @@ namespace ZStudio.UniKit.UI {
                         : (Mathf.Pow(2f * t - 2f, 2f) * ((k_C2 + 1f) * (2f * t - 2f) + k_C2) + 2f) / 2f;
 
                 case MarqueeEase.ElasticIn:
-                    if (Mathf.Approximately(t, 0f))
+                    if (Mathf.Approximately(t, 0f)) {
                         return 0f;
+                    }
 
-                    if (Mathf.Approximately(t, 1f))
+                    if (Mathf.Approximately(t, 1f)) {
                         return 1f;
+                    }
 
                     return -Mathf.Pow(2f, 10f * t - 10f) * Mathf.Sin((t * 10f - 10.75f) * k_C4);
                 case MarqueeEase.ElasticOut:

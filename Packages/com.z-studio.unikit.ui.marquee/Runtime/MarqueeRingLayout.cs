@@ -1,21 +1,21 @@
 using System;
 using System.Collections.Generic;
 
-namespace ZStudio.UniKit.UI {
+namespace ZStudio.UniKit.UI.Marquee {
     /// <summary>
     /// 与 GameObject 无关的环形几何进度。Offset 是当前逻辑单元流出侧边缘越过视口边缘的距离。
     /// 单帧可跨越任意多个条目；实例化窗口的大小不会影响播放进度。
     /// </summary>
     internal sealed class MarqueeRingLayout {
         internal readonly struct Placement {
-            public readonly long Occurrence;
-            public readonly int Index;
-            public readonly float Center;
+            public readonly long occurrence;
+            public readonly int index;
+            public readonly float center;
 
             public Placement(long occurrence, int index, float center) {
-                Occurrence = occurrence;
-                Index = index;
-                Center = center;
+                this.occurrence = occurrence;
+                this.index = index;
+                this.center = center;
             }
         }
 

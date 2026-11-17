@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-namespace ZStudio.UniKit.UI.Editor {
+namespace ZStudio.UniKit.UI.Marquee.Editor {
     [CustomEditor(typeof(Marquee))]
     [CanEditMultipleObjects]
     public class MarqueeEditor : UnityEditor.Editor {
@@ -27,26 +27,26 @@ namespace ZStudio.UniKit.UI.Editor {
         private SerializedProperty m_IgnoreTimeScale;
 
         private void OnEnable() {
-            m_Viewport = serializedObject.FindProperty("Viewport");
-            m_ContentTemplate = serializedObject.FindProperty("ContentTemplate");
-            m_Items = serializedObject.FindProperty("Items");
+            m_Viewport = serializedObject.FindProperty("viewport");
+            m_ContentTemplate = serializedObject.FindProperty("contentTemplate");
+            m_Items = serializedObject.FindProperty("items");
 
-            m_ScrollMode = serializedObject.FindProperty("ScrollMode");
-            m_Direction = serializedObject.FindProperty("Direction");
-            m_PlayMode = serializedObject.FindProperty("PlayMode");
+            m_ScrollMode = serializedObject.FindProperty("scrollMode");
+            m_Direction = serializedObject.FindProperty("direction");
+            m_PlayMode = serializedObject.FindProperty("playMode");
 
-            m_EdgeMargin = serializedObject.FindProperty("EdgeMargin");
-            m_CenterWhenFit = serializedObject.FindProperty("CenterWhenFit");
-            m_DisplayDurationWhenFit = serializedObject.FindProperty("DisplayDurationWhenFit");
-            m_DisplayDurationBeforeScroll = serializedObject.FindProperty("DisplayDurationBeforeScroll");
-            m_ScrollSpeed = serializedObject.FindProperty("ScrollSpeed");
-            m_Spacing = serializedObject.FindProperty("Spacing");
-            m_SegmentSpacing = serializedObject.FindProperty("SegmentSpacing");
-            m_Ease = serializedObject.FindProperty("Ease");
-            m_CustomCurve = serializedObject.FindProperty("CustomCurve");
+            m_EdgeMargin = serializedObject.FindProperty("edgeMargin");
+            m_CenterWhenFit = serializedObject.FindProperty("centerWhenFit");
+            m_DisplayDurationWhenFit = serializedObject.FindProperty("displayDurationWhenFit");
+            m_DisplayDurationBeforeScroll = serializedObject.FindProperty("displayDurationBeforeScroll");
+            m_ScrollSpeed = serializedObject.FindProperty("scrollSpeed");
+            m_Spacing = serializedObject.FindProperty("spacing");
+            m_SegmentSpacing = serializedObject.FindProperty("segmentSpacing");
+            m_Ease = serializedObject.FindProperty("ease");
+            m_CustomCurve = serializedObject.FindProperty("customCurve");
 
-            m_PlayOnStart = serializedObject.FindProperty("PlayOnStart");
-            m_IgnoreTimeScale = serializedObject.FindProperty("IgnoreTimeScale");
+            m_PlayOnStart = serializedObject.FindProperty("playOnStart");
+            m_IgnoreTimeScale = serializedObject.FindProperty("ignoreTimeScale");
         }
 
         public override void OnInspectorGUI() {
