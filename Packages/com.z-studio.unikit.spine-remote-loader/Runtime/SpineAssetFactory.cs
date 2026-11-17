@@ -252,6 +252,8 @@ namespace ZStudio.Unikit.SpineRemoteLoader {
             }
 
             public void Unload(object texture) {
+                // TextureLoader 接口要求实现；这里只绑定外部传入的材质，不负责销毁。
+                // 材质由 SpineRemoteLoadResult.Dispose() 释放，共享纹理由缓存引用归零后释放。
             }
         }
 
