@@ -1,6 +1,6 @@
 using System;
-using System.IO;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using TMPro;
 using UnityEditor;
@@ -11,7 +11,7 @@ using UnityEngine.TextCore;
 using UnityEngine.U2D;
 using Object = UnityEngine.Object;
 
-namespace ZStudio.UniKit.Editor {
+namespace ZStudio.UniKit.SFGen.Editor {
     /// <summary>编辑模式下导出 Sprite 资源；从原始图片读取，不依赖 SpriteAtlas 的运行时打包结果。</summary>
     public static class SpriteAtlasTools {
         private enum ExportKind {

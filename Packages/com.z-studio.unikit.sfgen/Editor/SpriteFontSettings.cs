@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.U2D;
 
-namespace ZStudio.UniKit.Editor {
+namespace ZStudio.UniKit.SFGen.Editor {
     internal enum SpriteFontSourceType {
         Texture,
         Sprites,

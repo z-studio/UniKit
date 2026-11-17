@@ -6,7 +6,7 @@ using UnityEditor;
 using UnityEditor.Callbacks;
 using UnityEngine;
 
-namespace ZStudio.UniKit.Editor {
+namespace ZStudio.UniKit.SFGen.Editor {
     /// <summary>制作入口：输入、映射、排版预览与输出，不承担字体资源的构建细节。</summary>
     internal sealed class SpriteFontWindow : EditorWindow {
         [SerializeField]

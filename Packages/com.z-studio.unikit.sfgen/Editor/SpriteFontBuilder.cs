@@ -10,7 +10,7 @@ using UnityEngine.TextCore;
 using UnityEngine.TextCore.LowLevel;
 using Object = UnityEngine.Object;
 
-namespace ZStudio.UniKit.Editor {
+namespace ZStudio.UniKit.SFGen.Editor {
     /// <summary>负责映射校验、字体度量及资源写入，与窗口绘制分离。</summary>
     internal static class SpriteFontBuilder {
         // TMP 的 atlasTextures setter 不清理 atlasTexture 缓存，也没有公开刷新方法。

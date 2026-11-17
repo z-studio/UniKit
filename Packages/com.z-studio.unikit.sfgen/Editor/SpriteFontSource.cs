@@ -10,7 +10,7 @@ using UnityEngine;
 using UnityEngine.U2D;
 using Object = UnityEngine.Object;
 
-namespace ZStudio.UniKit.Editor {
+namespace ZStudio.UniKit.SFGen.Editor {
     /// <summary>
     /// 把不同来源整理为一张纹理和对应矩形。SpriteAtlas 读取原始资源，不依赖运行时打包结果。
     /// 合成纹理仅用于编辑器预览，生成字体时另行保存；调用方负责 Dispose。
