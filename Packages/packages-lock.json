@@ -223,14 +223,6 @@
       "source": "embedded",
       "dependencies": {}
     },
-    "com.z-studio.unikit.ui.card-curl": {
-      "version": "file:com.z-studio.unikit.ui.card-curl",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {
-        "com.unity.ugui": "2.0.0"
-      }
-    },
     "com.z-studio.unikit.component-replacer": {
       "version": "file:com.z-studio.unikit.component-replacer",
       "depth": 0,
@@ -269,6 +261,14 @@
       "source": "embedded",
       "dependencies": {}
     },
+    "com.z-studio.unikit.spine-remote-loader": {
+      "version": "file:com.z-studio.unikit.spine-remote-loader",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.esotericsoftware.spine.spine-unity": "4.2.0"
+      }
+    },
     "com.z-studio.unikit.texture-slicer": {
       "version": "file:com.z-studio.unikit.texture-slicer",
       "depth": 0,
@@ -277,6 +277,14 @@
     },
     "com.z-studio.unikit.ui.banner-carousel": {
       "version": "file:com.z-studio.unikit.ui.banner-carousel",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.unity.ugui": "2.0.0"
+      }
+    },
+    "com.z-studio.unikit.ui.card-curl": {
+      "version": "file:com.z-studio.unikit.ui.card-curl",
       "depth": 0,
       "source": "embedded",
       "dependencies": {

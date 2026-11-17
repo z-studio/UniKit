@@ -1,0 +1,26 @@
+{
+  "name": "com.z-studio.unikit.spine-remote-loader",
+  "version": "1.0.0",
+  "displayName": "Spine Remote Loader",
+  "description": "",
+  "unity": "6000.0",
+  "author": {
+    "name": "Z Studio"
+  },
+  "keywords": [
+    "spine",
+    "animation",
+    "remote",
+    "download",
+    "runtime"
+  ],
+  "dependencies": {
+    "com.esotericsoftware.spine.spine-unity": "4.2.0"
+  },
+  "samples": [
+    {
+      "displayName": "Demo",
+      "path": "Samples~/Demo"
+    }
+  ]
+}
