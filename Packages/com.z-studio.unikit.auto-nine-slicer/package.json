@@ -1,0 +1,13 @@
+{
+  "name": "com.z-studio.unikit.auto-nine-slicer",
+  "version": "1.0.0",
+  "displayName": "Auto 9-Slicer",
+  "unity": "6000.0",
+  "description": "Detect stretchable regions in UI artwork, preview the nine-slice borders and compact selected PNGs into sliced sprites in place.",
+  "keywords": ["sprite", "nine-slice", "texture", "ui", "editor"],
+  "author": { "name": "Z Studio" },
+  "dependencies": {
+    "com.unity.modules.imageconversion": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0"
+  }
+}

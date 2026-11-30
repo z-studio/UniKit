@@ -217,6 +217,15 @@
       },
       "url": "https://packages.unity.com"
     },
+    "com.z-studio.unikit.auto-nine-slicer": {
+      "version": "file:com.z-studio.unikit.auto-nine-slicer",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.unity.modules.imageconversion": "1.0.0",
+        "com.unity.modules.imgui": "1.0.0"
+      }
+    },
     "com.z-studio.unikit.camera-scaler": {
       "version": "file:com.z-studio.unikit.camera-scaler",
       "depth": 0,

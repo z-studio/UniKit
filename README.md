@@ -35,6 +35,7 @@ UniKit 是 Z Studio 持续维护的 Unity 工具与组件集合，收集可复�
 | [Sprite Font Generator（SFGen）](Packages/com.z-studio.unikit.sfgen/README.md) | 将 Sprite 纹理、散图或 SpriteAtlas 制作为 UGUI Text / TextMeshPro 彩色位图字体 | `com.z-studio.unikit.sfgen` |
 | [Font Replacer](Packages/com.z-studio.unikit.font-replacer/README.md) | 批量替换 TMP、UGUI Text 与 TextMesh 字体，支持场景与 Prefab 扫描、预览勾选及字体材质设置 | `com.z-studio.unikit.font-replacer` |
 | [Texture Slicer](Packages/com.z-studio.unikit.texture-slicer/README.md) | 长图、大图与图集切割，支持重叠分块、行列均分、透明裁剪及 PNG / 坐标清单导出 | `com.z-studio.unikit.texture-slicer` |
+| [Auto 9-Slicer](Packages/com.z-studio.unikit.auto-nine-slicer/README.md) | 识别 UI 图片可拉伸的中心区，预览四边切线，批量压缩 PNG 并写入 Sprite 九宫边距 | `com.z-studio.unikit.auto-nine-slicer` |
 | [Component Replacer](Packages/com.z-studio.unikit.component-replacer/README.md) | 指定对象 / 多选 Prefab / 文件夹批量替换组件，支持字段迁移、引用更新、场景撤销和资产备份还原 | `com.z-studio.unikit.component-replacer` |
 | [Shell](Packages/com.z-studio.unikit.shell/README.md) | 在 Unity Editor 中执行外部命令，支持输出收集、标准输入、异步等待和协程 | `com.z-studio.unikit.shell` |
 
@@ -118,6 +119,7 @@ UniKit/Packages/<包目录>/package.json
 | Sprite Font Generator | **Tools → UniKit → Sprite Font Generator** |
 | Font Replacer | **Tools → UniKit → Font Replacer**；先扫描预览，再替换勾选项 |
 | Texture Slicer | **Tools → UniKit → Texture Slicer** |
+| Auto 9-Slicer | Project 中选中 PNG 后右键 **转换成9宫图**，或打开 **Tools → UniKit → Auto 9-Slicer** |
 | Component Replacer | **Tools → UniKit → Component Replacer**，或 Inspector 组件右键 **Replace Component…** |
 | Shell | 在编辑器脚本中调用，见包文档的执行与等待示例 |
 
