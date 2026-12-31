@@ -17,13 +17,13 @@ namespace ZStudio.UniKit.CameraScaler.Editor {
 
         // 通过序列化属性编辑，保留 Unity 的多对象编辑、Undo 和 Prefab 覆盖支持。
         private void OnEnable() {
-            m_ReferenceResolution = serializedObject.FindProperty(nameof(m_ReferenceResolution));
-            m_ScaleMode = serializedObject.FindProperty(nameof(m_ScaleMode));
-            m_MatchWidthOrHeight = serializedObject.FindProperty(nameof(m_MatchWidthOrHeight));
-            m_ReferenceOrthographicSize = serializedObject.FindProperty(nameof(m_ReferenceOrthographicSize));
-            m_ReferenceFieldOfView = serializedObject.FindProperty(nameof(m_ReferenceFieldOfView));
-            m_CameraZoom = serializedObject.FindProperty(nameof(m_CameraZoom));
-            m_ApplyTiming = serializedObject.FindProperty(nameof(m_ApplyTiming));
+            m_ReferenceResolution = serializedObject.FindProperty("m_ReferenceResolution");
+            m_ScaleMode = serializedObject.FindProperty("m_ScaleMode");
+            m_MatchWidthOrHeight = serializedObject.FindProperty("m_MatchWidthOrHeight");
+            m_ReferenceOrthographicSize = serializedObject.FindProperty("m_ReferenceOrthographicSize");
+            m_ReferenceFieldOfView = serializedObject.FindProperty("m_ReferenceFieldOfView");
+            m_CameraZoom = serializedObject.FindProperty("m_CameraZoom");
+            m_ApplyTiming = serializedObject.FindProperty("m_ApplyTiming");
         }
 
         public override void OnInspectorGUI() {

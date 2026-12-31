@@ -4,66 +4,73 @@ using System.Collections.Generic;
 using System.Threading;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace ZStudio.UniKit.UI.Marquee {
     [RequireComponent(typeof(RectTransform))]
     public partial class Marquee : MonoBehaviour {
-        [Tooltip("可视区域（建议挂载 Mask 或 RectMask2D 以裁剪）")]
+        [Tooltip("决定显示范围。留空时使用自身的 RectTransform，建议添加 RectMask2D 裁剪超出范围的内容。")]
         public RectTransform viewport;
 
-        [Tooltip("内容样式模板：可包含 Image 或 Text；扩展片段使用各自的渲染器")]
+        [Tooltip("运行时隐藏模板，复制其中的 TextMeshProUGUI 显示文字，复制 Image 显示图片。留空时使用可视区域下的第一个子节点。")]
         public RectTransform contentTemplate;
 
         [Tooltip("跑马灯条目：可混排文本、图片与扩展片段")]
         public List<MarqueeItemData> items = new();
 
-        [Tooltip("滚动模式：Sequential 逐条轮播；Continuous 无缝连续滚动")]
+        [Tooltip("逐条播放时，一条结束后再显示下一条。无缝连续滚动时，多条内容首尾相接，匀速循环。")]
         public MarqueeScrollMode scrollMode = MarqueeScrollMode.Sequential;
 
         [Tooltip("滚动方向")]
         public MarqueeDirection direction = MarqueeDirection.Left;
 
-        [Tooltip("循环 或 单次（仅 Sequential 模式生效）")]
+        [Tooltip("循环播放会反复遍历列表，跳过已达展示上限的内容。仅播放一轮时，每条最多显示一次。")]
         public MarqueePlayMode playMode = MarqueePlayMode.Loop;
 
-        [Tooltip("内容边缘与可视区域边缘的距离（仅在内容超出可视区域时有效）")]
+        [FormerlySerializedAs("edgeMargin")]
+        [Tooltip("控制每条内容开始滚动前的显示位置。设为 0 时贴边显示，数值越大，内容越靠视口内部。短内容居中显示时忽略此值。")]
         [Min(0f)]
-        public float edgeMargin = 10f;
+        public float contentStartOffset = 10f;
 
-        [Tooltip("内容尺寸未超过视口时是否居中显示（仅 Sequential 模式）")]
+        [Tooltip("沿滚动方向能完整显示时，勾选后居中静止，到时切换下一条。取消勾选后，即使放得下也会滚动。")]
         public bool centerWhenFit = true;
 
-        [Tooltip("内容未超过视口时的展示时长（秒），仅当 centerWhenFit 启用时生效")]
+        [FormerlySerializedAs("displayDurationWhenFit")]
+        [Tooltip("内容居中静止显示多少秒后切换到下一条。")]
         [Min(0.1f)]
-        public float displayDurationWhenFit = 3f;
+        public float centerDisplayDuration = 3f;
 
-        [Tooltip("内容超过视口时，开始滚动前的停留时长（秒）")]
+        [FormerlySerializedAs("displayDurationBeforeScroll")]
+        [Tooltip("每条需要滚动的内容在起始位置停留多少秒。设为 0 时立即滚动。")]
         [Min(0f)]
-        public float displayDurationBeforeScroll = 1f;
+        public float delayBeforeScroll = 1f;
 
-        [Tooltip("滚动速度：每秒移动的像素数")]
+        [Tooltip("每秒移动的像素数。使用缓动时按此速度计算总时长，实际速度随曲线变化。")]
         [Min(1f)]
         public float scrollSpeed = 100f;
 
-        [Tooltip("滚动缓动（仅 Sequential 模式生效；Continuous 为保证无缝始终匀速）")]
-        public MarqueeEase ease = MarqueeEase.Linear;
+        [FormerlySerializedAs("ease")]
+        [Tooltip("控制滚动时的加速和减速。选择自定义曲线可自行设置移动过程。")]
+        public MarqueeEase scrollEase = MarqueeEase.Linear;
 
-        [Tooltip("自定义缓动曲线（ease == Custom 时生效）：横轴 0→1 为进度，纵轴 0→1 为位移比例")]
-        public AnimationCurve customCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
+        [FormerlySerializedAs("customCurve")]
+        [Tooltip("横轴为已用时间比例，纵轴为移动距离比例。通常从 (0, 0) 开始，到 (1, 1) 结束。")]
+        public AnimationCurve customScrollCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
 
-        [Tooltip("无缝连续滚动模式下，相邻条目之间的间距（像素）")]
+        [FormerlySerializedAs("spacing")]
+        [Tooltip("连续滚动时，上一条内容末尾与下一条内容开头的距离。")]
         [Min(0f)]
-        public float spacing = 40f;
+        public float itemSpacing = 40f;
 
-        [Tooltip("同一条目内，相邻片段（文本/图片/spine）之间的间距（像素）")]
+        [Tooltip("同一条内容里相邻文字、图片或动画之间的水平距离。")]
         [Min(0f)]
         public float segmentSpacing = 4f;
 
-        [Tooltip("是否在 Start 时自动开始播放")]
+        [Tooltip("组件首次启动时，如果播放列表不为空，自动开始播放。")]
         public bool playOnStart = true;
 
-        [Tooltip("是否忽略 Time.timeScale 的影响")]
+        [Tooltip("勾选后，滚动和停留计时不受游戏时间缩放影响。即使 Time.timeScale 为 0 也会继续播放。")]
         public bool ignoreTimeScale = false;
 
         // ---- 事件回调 ----
@@ -284,7 +291,7 @@ namespace ZStudio.UniKit.UI.Marquee {
             int index = Mathf.Max(0, m_ResumeIndex);
 
             if (scrollMode == MarqueeScrollMode.Sequential && index < m_Remaining.Count
-                                                           && m_Items[index]?.cycles > 0) {
+                                                           && m_Items[index]?.maxDisplayCount > 0) {
                 m_Remaining[index]++;
             }
 
@@ -319,7 +326,7 @@ namespace ZStudio.UniKit.UI.Marquee {
 
             if (newItem != null) {
                 m_Items.Add(newItem);
-                m_Remaining.Add(newItem.cycles);
+                m_Remaining.Add(newItem.maxDisplayCount);
                 m_LayoutDirty = true;
             }
         }
@@ -331,7 +338,7 @@ namespace ZStudio.UniKit.UI.Marquee {
             if (newItems is { Count: > 0 }) {
                 foreach (MarqueeItemData item in newItems) {
                     m_Items.Add(item);
-                    m_Remaining.Add(item?.cycles ?? 0);
+                    m_Remaining.Add(item?.maxDisplayCount ?? 0);
                     m_LayoutDirty = true;
                 }
             }
@@ -517,7 +524,7 @@ namespace ZStudio.UniKit.UI.Marquee {
             }
 
             foreach (MarqueeItemData item in m_Items) {
-                m_Remaining.Add(item?.cycles ?? 0);
+                m_Remaining.Add(item?.maxDisplayCount ?? 0);
             }
         }
 
@@ -642,9 +649,9 @@ namespace ZStudio.UniKit.UI.Marquee {
 
                 Vector2 viewportSize = viewport.rect.size;
                 bool fit = centerWhenFit && !MarqueeMath.IsOverflow(direction, viewportSize, contentSize);
-                MarqueeMath.ComputeScrollPositions(direction, viewportSize, contentSize, edgeMargin,
+                MarqueeMath.ComputeScrollPositions(direction, viewportSize, contentSize, contentStartOffset,
                     out Vector2 start, out Vector2 end);
-                float holdDuration = fit ? displayDurationWhenFit : displayDurationBeforeScroll;
+                float holdDuration = fit ? centerDisplayDuration : delayBeforeScroll;
                 float duration = Vector2.Distance(start, end) / Mathf.Max(1f, scrollSpeed);
 
                 if (!IsPaused) {
@@ -657,8 +664,8 @@ namespace ZStudio.UniKit.UI.Marquee {
                     }
                 }
 
-                float eased = ease == MarqueeEase.Custom && customCurve != null
-                    ? customCurve.Evaluate(progress) : MarqueeMath.Evaluate(ease, progress);
+                float eased = scrollEase == MarqueeEase.Custom && customScrollCurve != null
+                    ? customScrollCurve.Evaluate(progress) : MarqueeMath.Evaluate(scrollEase, progress);
                 m_SeqUnit.root.anchoredPosition = fit ? Vector2.zero : Vector2.LerpUnclamped(start, end, eased);
 
                 if (!fit && progress >= 1f) {
@@ -685,7 +692,7 @@ namespace ZStudio.UniKit.UI.Marquee {
             }
 
             MarqueeDirection marqueeDirection = direction;
-            float tempSpacing = spacing;
+            float tempSpacing = itemSpacing;
             float tempSegmentSpacing = segmentSpacing;
             m_LayoutDirty = false;
 
@@ -694,7 +701,7 @@ namespace ZStudio.UniKit.UI.Marquee {
                     yield break;
                 }
 
-                if (m_LayoutDirty || marqueeDirection != direction || !Mathf.Approximately(tempSpacing, spacing)
+                if (m_LayoutDirty || marqueeDirection != direction || !Mathf.Approximately(tempSpacing, itemSpacing)
                     || !Mathf.Approximately(tempSegmentSpacing, segmentSpacing)) {
                     m_LayoutDirty = false;
 
@@ -704,7 +711,7 @@ namespace ZStudio.UniKit.UI.Marquee {
                     }
 
                     marqueeDirection = direction;
-                    tempSpacing = spacing;
+                    tempSpacing = itemSpacing;
                     tempSegmentSpacing = segmentSpacing;
                 }
 
@@ -726,7 +733,7 @@ namespace ZStudio.UniKit.UI.Marquee {
             for (var i = 0; i < m_Items.Count; i++) {
                 MarqueeItemData item = m_Items[i];
 
-                if (item == null || item.cycles == 0) {
+                if (item == null || item.maxDisplayCount == 0) {
                     continue;
                 }
 
@@ -742,7 +749,7 @@ namespace ZStudio.UniKit.UI.Marquee {
                 lengths.Add(axis);
             }
 
-            m_RingLayout.Reset(lengths, spacing);
+            m_RingLayout.Reset(lengths, itemSpacing);
             return lengths.Count > 0;
         }
 

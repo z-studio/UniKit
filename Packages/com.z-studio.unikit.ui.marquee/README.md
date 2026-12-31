@@ -51,8 +51,8 @@ Canvas
 1. 设置可视区域大小，并添加 `RectMask2D` 或 `Mask` 裁剪溢出内容。
 2. 在 `Marquee` 上指定 `Viewport` 和 `ContentTemplate`。`Viewport` 留空时使用组件自身的 `RectTransform`；模板留空时尝试使用视口的第一个子节点。
 3. 根据内容保留文本或图片模板，设置字体、颜色等样式。使用哪种内置片段，就需要对应模板；Spine 由自己的渲染器创建视图。
-4. 在 Inspector 的条目列表中添加内容，展开条目后通过“内容片段”的 `+` 添加片段，拖动手柄调整顺序。
-5. 开启 `PlayOnStart` 自动播放，或通过代码设置数据并启动。
+4. 在 Inspector 的播放列表中添加内容，展开条目后通过“内容片段”的 `+` 添加片段，拖动手柄调整顺序。
+5. 开启 `playOnStart` 自动播放，或通过代码设置数据并启动。
 
 模板在运行时会隐藏，组件克隆并复用其片段视图；销毁组件时恢复模板原本的激活状态。模板应独立于组件所在节点，避免隐藏模板时同时禁用组件。
 
@@ -61,29 +61,29 @@ Canvas
 | 行为 | `Sequential` 逐条轮播 | `Continuous` 连续滚动 |
 | --- | --- | --- |
 | 展示方式 | 一次展示一条，结束后切换下一条 | 多条首尾相接、循环流动 |
-| `PlayMode` | `Loop` 循环遍历，`Once` 遍历一次 | 不使用 |
-| `Cycles` | 消耗每条内容的展示次数 | 只用 `0` 排除条目，其余都参与循环 |
+| `playMode` | `Loop` 循环遍历，`Once` 遍历一次 | 不使用 |
+| `maxDisplayCount` | 消耗每条内容的展示次数 | 只用 `0` 排除条目，其余都参与循环 |
 | 停留与居中 | 支持 | 不使用 |
-| 缓动 | 使用 `Ease` 或 `CustomCurve` | 始终匀速 |
+| 缓动 | 使用 `scrollEase` 或 `customScrollCurve` | 始终匀速 |
 | 间距 | 使用片段间距 | 使用片段间距和条目间距 |
 
 两种模式均支持 `Left`、`Right`、`Up`、`Down`。无论整体朝哪个方向滚动，一条内容内部的片段始终从左到右排列、垂直居中。
 
 | 字段 | 说明 |
 | --- | --- |
-| `ScrollSpeed` | 滚动速度；逐条模式选择非线性缓动时，以此计算滚动时长 |
-| `SegmentSpacing` | 同一条内容内部的片段间距 |
-| `Spacing` | 连续模式的条目间距 |
-| `CenterWhenFit` | 逐条模式下，内容能放入视口时居中展示 |
-| `DisplayDurationWhenFit` | 居中展示的停留时长 |
-| `DisplayDurationBeforeScroll` | 需要滚动时，开始移动前的停留时长 |
-| `EdgeMargin` | 逐条滚动起点的边缘留白 |
-| `Ease` | 逐条滚动的缓动类型；`Custom` 使用 `CustomCurve` |
-| `CustomCurve` | 横轴为 0～1 的进度，纵轴为位移比例，可实现过冲 |
-| `PlayOnStart` | 在 `Start` 时自动播放已有条目 |
-| `IgnoreTimeScale` | 使用非缩放时间；Spine 及实现时间控制接口的扩展也会跟随 |
+| `scrollSpeed` | 滚动速度；逐条模式选择非线性缓动时，以此计算滚动时长 |
+| `segmentSpacing` | 同一条内容内部的片段间距 |
+| `itemSpacing` | 连续模式的条目间距 |
+| `centerWhenFit` | 逐条播放时，沿滚动方向能完整显示的内容居中静止 |
+| `centerDisplayDuration` | 居中展示的停留时长 |
+| `delayBeforeScroll` | 需要滚动时，开始移动前的停留时长 |
+| `contentStartOffset` | 逐条滚动前，内容与滚动方向一侧的视口边缘之间的距离（像素）。例如向左滚动时，设为 0 则内容左端贴齐视口左边，设为 10 则向右移 10 像素。短内容居中显示时忽略此值。 |
+| `scrollEase` | 逐条滚动的缓动类型；`Custom` 使用 `customScrollCurve` |
+| `customScrollCurve` | 横轴为 0～1 的进度，纵轴为位移比例，可实现过冲 |
+| `playOnStart` | 在 `Start` 时自动播放已有条目 |
+| `ignoreTimeScale` | 使用非缩放时间；Spine 及实现时间控制接口的扩展也会跟随 |
 
-关闭 `CenterWhenFit` 后，短内容也会滚动。尺寸、间距和速度使用 UI 本地单位，受 Canvas 缩放影响；停留时长以秒计。
+关闭 `centerWhenFit` 后，短内容也会滚动。尺寸、间距和速度使用 UI 本地单位，受 Canvas 缩放影响；停留时长以秒计。
 
 ## 条目与混排
 
@@ -91,11 +91,11 @@ Canvas
 
 | 字段 | 说明 |
 | --- | --- |
-| `ID` | 可选的业务标识，用于事件中识别条目 |
-| `Segments` | 按显示顺序排列的片段列表 |
-| `Cycles` | `-1` 不限次数，`0` 跳过，正数限制展示次数 |
+| `id` | 可选的业务标识，用于事件中识别条目 |
+| `segments` | 按显示顺序排列的片段列表 |
+| `maxDisplayCount` | `-1` 不限次数，`0` 跳过，正数限制展示次数 |
 
-`Cycles` 的剩余次数由组件单独维护，不会写回条目。`PlayMode.Once` 只遍历一次，不会为了用完正数次数再次循环；`Play()` 会重新初始化次数。
+`maxDisplayCount` 的剩余次数由组件单独维护，不会写回条目。`MarqueePlayMode.Once` 只遍历一次，不会为了用完正数次数再次循环；`Play()` 会重新初始化次数。
 
 内置 `MarqueeTextSegment` 使用 `Text` 字段；`MarqueeImageSegment` 使用 `Sprite` 和 `Size`。图片尺寸逐轴补齐：例如 `Size = (100, 0)` 保留指定宽度，高度取 Sprite 的原始高度。
 
@@ -104,7 +104,7 @@ Canvas
 ```csharp
 using System.Collections.Generic;
 using UnityEngine;
-using ZStudio.UniKit.UI;
+using ZStudio.UniKit.UI.Marquee;
 
 [RequireComponent(typeof(Marquee))]
 public class NoticeExample : MonoBehaviour {
@@ -115,9 +115,9 @@ public class NoticeExample : MonoBehaviour {
         marquee.SetItems(new List<MarqueeItemData> {
             MarqueeItemData.Text("欢迎来到游戏！", "welcome"),
             new MarqueeItemData(
-                new MarqueeImageSegment(m_Icon) { Size = new Vector2(32f, 32f) },
+                new MarqueeImageSegment(m_Icon) { size = new Vector2(32f, 32f) },
                 new MarqueeTextSegment("限时活动进行中")
-            ) { ID = "event", Cycles = 3 }
+            ) { id = "event", maxDisplayCount = 3 }
         });
     }
 }
@@ -141,7 +141,7 @@ public class NoticeExample : MonoBehaviour {
 
 `IsPlaying`、`IsPaused` 可用于查询状态。`CurrentIndex` 用于读取逐条序列的当前索引，不用于查询连续模式或 `PlayOnce` 的当前内容。
 
-单条 `PlayOnce` 不消耗条目的 `Cycles`，也不会自动恢复此前的序列。需要恢复时，在完成回调中主动调用 `Play()`。新播放请求会打断旧播放，被打断的 `PlayOnce` 不调用完成回调。
+单条 `PlayOnce` 不消耗条目的 `maxDisplayCount`，也不会自动恢复此前的序列。需要恢复时，在完成回调中主动调用 `Play()`。新播放请求会打断旧播放，被打断的 `PlayOnce` 不调用完成回调。
 
 ### 异步等待
 
@@ -151,7 +151,7 @@ public class NoticeExample : MonoBehaviour {
 using System;
 using System.Threading;
 using UnityEngine;
-using ZStudio.UniKit.UI;
+using ZStudio.UniKit.UI.Marquee;
 
 public static class NoticeSequence {
     public static async Awaitable ShowAsync(Marquee marquee, CancellationToken token) {
@@ -229,7 +229,7 @@ Vector2 Bind(RectTransform view, MarqueeSegment segment, MarqueeRenderContext co
 | 可选接口 | 用途 |
 | --- | --- |
 | `IMarqueeSegmentMeasurer` | 直接测量数据，省去隐藏视图绑定 |
-| `IMarqueeSegmentTimeControl` | 在 `IgnoreTimeScale` 改变时同步片段的时间模式 |
+| `IMarqueeSegmentTimeControl` | 在 `ignoreTimeScale` 改变时同步片段的时间模式 |
 
 未提供独立测量接口时，组件会在隐藏视图上调用 `Bind`。视图由组件管理和复用，渲染器不要自行销毁正常绑定的视图。`OnRecycle` 应清理自有动画、订阅和业务引用；`CreateView` 失败时应自行清理尚未返回的资源。
 

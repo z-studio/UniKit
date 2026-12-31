@@ -15,9 +15,9 @@ namespace ZStudio.UniKit.UI.Marquee {
         [SerializeReference]
         public List<MarqueeSegment> segments = new();
 
-        [Tooltip("限定内容出现的次数，默认为 -1，表示一直重复出现。如果设置为 0，则一次都不会出现")]
+        [Tooltip("0 跳过，-1 不限次数。逐条循环时，正数限制累计展示次数。仅播放一轮时每条最多一次。连续滚动时只区分 0 和非 0。")]
         [Min(-1)]
-        public int cycles = -1;
+        public int maxDisplayCount = -1;
 
         public MarqueeItemData() {
         }
@@ -31,12 +31,12 @@ namespace ZStudio.UniKit.UI.Marquee {
 
         /// <summary>便捷构造：单段纯文本条目。</summary>
         public static MarqueeItemData Text(string text, string id = "", int cycles = -1) {
-            return new MarqueeItemData(new MarqueeTextSegment(text)) { id = id, cycles = cycles };
+            return new MarqueeItemData(new MarqueeTextSegment(text)) { id = id, maxDisplayCount = cycles };
         }
 
         /// <summary>便捷构造：单段纯图片条目。</summary>
         public static MarqueeItemData Image(Sprite sprite, string id = "", int cycles = -1) {
-            return new MarqueeItemData(new MarqueeImageSegment(sprite)) { id = id, cycles = cycles };
+            return new MarqueeItemData(new MarqueeImageSegment(sprite)) { id = id, maxDisplayCount = cycles };
         }
     }
 }

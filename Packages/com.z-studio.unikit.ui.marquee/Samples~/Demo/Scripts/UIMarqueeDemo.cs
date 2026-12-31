@@ -14,10 +14,10 @@ namespace ZStudio.UniKit.UI.Marquee.Samples {
     /// <summary>
     /// 综合功能演示（自包含，打开场景直接运行，无需额外资源/prefab）。运行时构建两条跑马灯，
     /// 并用 **纯 UGUI**（配合 CanvasScaler 自适应分辨率）搭建完整控制台演示组件全部核心能力：
-    /// - Sequential（逐条）：缓动 <c>ease</c>、Loop/Once 播放模式、<c>cycles</c> 限定次数、短内容居中停留、
+    /// - Sequential（逐条）：缓动 <c>scrollEase</c>、Loop/Once 播放模式、<c>maxDisplayCount</c> 限定次数、短内容居中停留、
     ///   四方向、文本 + 图片混排、<c>PlayOnce</c> 一次性播放，以及
     ///   OnItemStart / OnItemComplete / OnLoopComplete / OnAllComplete / OnItemClicked 全事件。
-    /// - Continuous（无缝）：连续滚动、<c>scrollSpeed</c> 即时调速、<c>spacing</c> / <c>direction</c> 改后
+    /// - Continuous（无缝）：连续滚动、<c>scrollSpeed</c> 即时调速、<c>itemSpacing</c> / <c>direction</c> 改后
     ///   <c>Refresh()</c> 生效、混排、运行时 <c>AddItem</c> 追加、OnItemClicked。
     /// 左侧 UGUI 面板提供全部运行时控制，右侧 ScrollRect 实时显示事件日志。
     /// 所有屏幕文本使用英文，以保证任何默认字体下都能正确显示（不依赖中文字体）。
@@ -126,9 +126,9 @@ namespace ZStudio.UniKit.UI.Marquee.Samples {
         // Sequential 细化：演示居中停留、缓动、Loop 播放
         private void ConfigureSequentialDefaults(Marquee marquee) {
             marquee.centerWhenFit = true;
-            marquee.displayDurationWhenFit = 1.5f;
-            marquee.displayDurationBeforeScroll = 0.4f;
-            marquee.ease = s_Eases[m_EaseIndex];
+            marquee.centerDisplayDuration = 1.5f;
+            marquee.delayBeforeScroll = 0.4f;
+            marquee.scrollEase = s_Eases[m_EaseIndex];
             marquee.playMode = MarqueePlayMode.Loop;
         }
 
@@ -136,9 +136,9 @@ namespace ZStudio.UniKit.UI.Marquee.Samples {
         private void SyncPanelStateFromComponents() {
             m_Direction = m_Continuous.direction;
             ScrollSpeed = m_Continuous.scrollSpeed;
-            Spacing = m_Continuous.spacing;
+            Spacing = m_Continuous.itemSpacing;
             m_Once = m_Sequential.playMode == MarqueePlayMode.Once;
-            m_EaseIndex = Mathf.Max(0, System.Array.IndexOf(s_Eases, m_Sequential.ease));
+            m_EaseIndex = Mathf.Max(0, System.Array.IndexOf(s_Eases, m_Sequential.scrollEase));
         }
 
         // ------------------------------------------------------------------
@@ -305,9 +305,9 @@ namespace ZStudio.UniKit.UI.Marquee.Samples {
         }
 
         private void ApplySpacing() {
-            m_Continuous.spacing = Spacing;
+            m_Continuous.itemSpacing = Spacing;
             m_Continuous.Refresh();
-            Log($"[Con] spacing={Spacing:0} + Refresh()");
+            Log($"[Con] itemSpacing={Spacing:0} + Refresh()");
         }
 
         private void AddItemDemo() {
@@ -347,11 +347,11 @@ namespace ZStudio.UniKit.UI.Marquee.Samples {
 
         private void CycleEase() {
             m_EaseIndex = (m_EaseIndex + 1) % s_Eases.Length;
-            m_Sequential.ease = s_Eases[m_EaseIndex];
+            m_Sequential.scrollEase = s_Eases[m_EaseIndex];
             
-            // ease 每条滚动开始时读取，无需 Refresh，下一条即生效
+            // scrollEase 每帧读取，无需 Refresh
             m_EaseLabel.text = $"Ease: {s_Eases[m_EaseIndex]}  (cycle)";
-            Log($"[Seq] ease = {s_Eases[m_EaseIndex]} (applies to next scroll)");
+            Log($"[Seq] scrollEase = {s_Eases[m_EaseIndex]}");
         }
 
         private void TogglePlayMode() {
@@ -445,10 +445,10 @@ namespace ZStudio.UniKit.UI.Marquee.Samples {
             marquee.scrollMode = mode;
             marquee.direction = direction;
             marquee.scrollSpeed = ScrollSpeed;
-            marquee.spacing = Spacing;
-            marquee.edgeMargin = 10f;
-            marquee.displayDurationWhenFit = 2f;
-            marquee.displayDurationBeforeScroll = 0.5f;
+            marquee.itemSpacing = Spacing;
+            marquee.contentStartOffset = 10f;
+            marquee.centerDisplayDuration = 2f;
+            marquee.delayBeforeScroll = 0.5f;
             marquee.playOnStart = false;
             marquee.items = items;
 

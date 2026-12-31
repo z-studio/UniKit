@@ -14,7 +14,10 @@ namespace ZStudio.UniKit.UI.Marquee {
     /// 滚动模式：Sequential 逐条轮播；Continuous 无缝连续滚动
     /// </summary>
     public enum MarqueeScrollMode {
+        [InspectorName("逐条播放")]
         Sequential,
+
+        [InspectorName("无缝连续滚动")]
         Continuous
     }
 

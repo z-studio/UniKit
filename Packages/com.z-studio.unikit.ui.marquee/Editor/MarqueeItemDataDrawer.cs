@@ -55,10 +55,12 @@ namespace ZStudio.UniKit.UI.Marquee.Editor {
                 // 外层列表负责拖拽；卡片内部使用独立列宽，避免窄 Inspector 下输入框被挤到右侧。
                 EditorGUI.indentLevel = 0;
                 float line = EditorGUIUtility.singleLineHeight;
+                
                 var card = new Rect(pos.x, pos.y, pos.width, pos.height - k_Pad);
                 GUI.Box(card, GUIContent.none, EditorStyles.helpBox);
+                
                 var body = new Rect(card.x + 10f, card.y + k_Pad, card.width - 20f, line);
-                EditorGUIUtility.labelWidth = Mathf.Clamp(body.width * 0.34f, 70f, 130f);
+                EditorGUIUtility.labelWidth = EditorStyles.label.CalcSize(new GUIContent("内容 ID（可选）")).x + 8f;
                 bool multiple = property.serializedObject.isEditingMultipleObjects;
 
                 var header = new Rect(body.x + 12f, body.y, body.width - 12f, line);
@@ -70,17 +72,20 @@ namespace ZStudio.UniKit.UI.Marquee.Editor {
                 }
 
                 body.y += line + k_Pad * 2f;
-                EditorGUI.PropertyField(body, property.FindPropertyRelative("id"), new GUIContent("标识", "可选的业务标识"));
+                
+                var id = property.FindPropertyRelative(nameof(MarqueeItemData.id));
+                EditorGUI.PropertyField(body, id, new GUIContent("内容 ID（可选）", id.tooltip));
                 body.y += line + k_Pad;
-                EditorGUI.PropertyField(body, property.FindPropertyRelative("cycles"),
-                    new GUIContent("展示次数", "逐条模式：-1 无限，0 跳过，正数为展示次数；连续模式只区分 0 与非 0。"));
+                
+                var count = property.FindPropertyRelative(nameof(MarqueeItemData.maxDisplayCount));
+                EditorGUI.PropertyField(body, count, new GUIContent("最大展示次数", count.tooltip));
                 body.y += line + k_Pad * 2f;
 
                 if (multiple) {
                     body.height = line * 2f;
                     EditorGUI.HelpBox(body, "片段列表请单独选中对象编辑。", MessageType.Info);
                 } else {
-                    ReorderableList list = GetList(property, property.FindPropertyRelative("segments"));
+                    ReorderableList list = GetList(property, property.FindPropertyRelative(nameof(MarqueeItemData.segments)));
                     body.height = list.GetHeight();
                     list.DoList(body);
                 }
@@ -102,7 +107,7 @@ namespace ZStudio.UniKit.UI.Marquee.Editor {
             height += line * 2f + k_Pad * 5f; // 标识与次数，分组间距
             height += property.serializedObject.isEditingMultipleObjects
                 ? line * 2f
-                : GetList(property, property.FindPropertyRelative("segments")).GetHeight();
+                : GetList(property, property.FindPropertyRelative(nameof(MarqueeItemData.segments))).GetHeight();
             return height;
         }
 
@@ -300,8 +305,8 @@ namespace ZStudio.UniKit.UI.Marquee.Editor {
         }
 
         private static GUIContent BuildSummary(SerializedProperty property) {
-            string id = property.FindPropertyRelative("id").stringValue;
-            SerializedProperty segs = property.FindPropertyRelative("segments");
+            string id = property.FindPropertyRelative(nameof(MarqueeItemData.id)).stringValue;
+            SerializedProperty segs = property.FindPropertyRelative(nameof(MarqueeItemData.segments));
 
             string body;
 
