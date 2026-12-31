@@ -106,5 +106,3 @@ InitTestScene*.unity*
 .idea/
 .DS_Store
 *.DotSettings
-.agents/
-.claude/
