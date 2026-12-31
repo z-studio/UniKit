@@ -51,8 +51,6 @@ Camera Scaler 用于让 Unity 相机像 `CanvasScaler` 一样，根据参考分�
 
 ## 运行时 API
 
-脚本使用 `using ZStudio.UniKit;`。自定义程序集仍引用 `ZStudio.UniKit.CameraScaler`。升级时将枚举类型 `ScaleMode`、`ApplyTiming` 分别改为 `CameraScaleMode`、`CameraApplyTiming`，组件属性名不变。
-
 ```csharp
 using UnityEngine;
 using ZStudio.UniKit;
