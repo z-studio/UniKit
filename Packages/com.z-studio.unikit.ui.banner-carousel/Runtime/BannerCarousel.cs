@@ -5,7 +5,7 @@ using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace ZStudio.UniKit.UI.BannerCarousel {
+namespace ZStudio.UniKit.UI {
     /// <summary>支持图片与复合预制体的轮播，统一管理自动播放、手动拖拽、页面过渡和生命周期。</summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(RectTransform))]

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace ZStudio.UniKit.UI.Marquee {
+namespace ZStudio.UniKit.UI {
     /// <summary>负责片段测量、水平布局与视图所有权；不决定条目顺序、次数或播放进度。</summary>
     internal sealed class MarqueeContentLayout : IDisposable {
         internal sealed class Unit {

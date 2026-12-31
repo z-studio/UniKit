@@ -6,7 +6,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.Scripting;
 using UnityEngine.UI;
 
-namespace ZStudio.UniKit.UI.SafeArea {
+namespace ZStudio.UniKit.UI {
     /// <summary>
     /// 驱动 RectTransform，使其适配设备安全区域的组件。
     /// </summary>

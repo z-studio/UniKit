@@ -6,7 +6,7 @@ using UnityEngine.Pool;
 using UnityEngine.UI;
 using UnityEngine.UIElements;
 
-namespace ZStudio.UniKit.UI.SafeArea.Editor {
+namespace ZStudio.UniKit.UI.Editor {
     [CustomEditor(typeof(SafeArea))]
     [CanEditMultipleObjects]
     internal class SafeAreaEditor : UnityEditor.Editor {

@@ -104,7 +104,7 @@ Canvas
 ```csharp
 using System.Collections.Generic;
 using UnityEngine;
-using ZStudio.UniKit.UI.Marquee;
+using ZStudio.UniKit.UI;
 
 [RequireComponent(typeof(Marquee))]
 public class NoticeExample : MonoBehaviour {
@@ -151,7 +151,7 @@ public class NoticeExample : MonoBehaviour {
 using System;
 using System.Threading;
 using UnityEngine;
-using ZStudio.UniKit.UI.Marquee;
+using ZStudio.UniKit.UI;
 
 public static class NoticeSequence {
     public static async Awaitable ShowAsync(Marquee marquee, CancellationToken token) {

@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEditorInternal;
 using UnityEngine;
 
-namespace ZStudio.UniKit.UI.Marquee.Editor {
+namespace ZStudio.UniKit.UI.Editor {
     /// <summary>
     /// <see cref="MarqueeItemData"/> 的自定义抽屉：用可拖拽排序的列表 + 「+」类型下拉
     /// 直观配置 segments（文本 / 图片 / Spine 等任意混排）。单段即纯文本/纯图片，

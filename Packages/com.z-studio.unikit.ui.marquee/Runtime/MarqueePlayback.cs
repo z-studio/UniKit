@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Threading;
 using UnityEngine;
 
-namespace ZStudio.UniKit.UI.Marquee {
+namespace ZStudio.UniKit.UI {
     /// <summary>播放会话的唯一所有者。先脱离旧会话，再执行可能重入的回调或 await continuation。</summary>
     internal sealed class MarqueePlayback {
         private sealed class Session {

@@ -2,7 +2,7 @@ using System;
 using Spine.Unity;
 using UnityEngine;
 
-namespace ZStudio.UniKit.UI.Marquee.Spine {
+namespace ZStudio.UniKit.UI.Spine {
     /// <summary>
     /// spine 片段：在跑马灯条目中嵌入一个 <see cref="SkeletonGraphic"/> 动画。
     /// 属于可选扩展（UIMarquee.Spine 程序集），不影响核心库的零依赖。

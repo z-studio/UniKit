@@ -1,6 +1,6 @@
 {
     "name": "ZStudio.UniKit.UI.Marquee.Spine",
-    "rootNamespace": "ZStudio.UniKit.UI.Marquee",
+    "rootNamespace": "ZStudio.UniKit.UI.Spine",
     "references": [
         "spine-unity",
         "spine-csharp",

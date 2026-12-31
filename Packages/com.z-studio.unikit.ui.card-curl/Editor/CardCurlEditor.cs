@@ -2,7 +2,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace ZStudio.UniKit.UI.CardCurl.Editor {
+namespace ZStudio.UniKit.UI.Editor {
     [CustomEditor(typeof(CardCurl)), CanEditMultipleObjects]
     internal sealed class CardCurlEditor : UnityEditor.Editor {
         public override void OnInspectorGUI() {

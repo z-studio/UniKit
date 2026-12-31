@@ -1,6 +1,6 @@
 {
     "name": "ZStudio.UniKit.UI.SafeArea.Editor",
-    "rootNamespace": "ZStudio.UniKit.UI.SafeArea",
+    "rootNamespace": "ZStudio.UniKit.UI.Editor",
     "references": [
         "UnityEngine.UI",
         "ZStudio.UniKit.UI.SafeArea"

@@ -10,7 +10,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
-namespace ZStudio.UniKit.UI.Marquee.Samples {
+namespace ZStudio.UniKit.UI.Samples {
     /// <summary>
     /// 综合功能演示（自包含，打开场景直接运行，无需额外资源/prefab）。运行时构建两条跑马灯，
     /// 并用 **纯 UGUI**（配合 CanvasScaler 自适应分辨率）搭建完整控制台演示组件全部核心能力：

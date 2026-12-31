@@ -2,7 +2,7 @@ using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine.UIElements;
 
-namespace ZStudio.UniKit.UI.SafeArea.Editor {
+namespace ZStudio.UniKit.UI.Editor {
     [CustomEditor(typeof(SafeAreaOutset))]
     [CanEditMultipleObjects]
     internal class SafeAreaOutsetEditor : UnityEditor.Editor {

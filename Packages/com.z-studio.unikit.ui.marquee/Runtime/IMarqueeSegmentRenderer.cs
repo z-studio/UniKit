@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ZStudio.UniKit.UI.Marquee {
+namespace ZStudio.UniKit.UI {
     /// <summary>
     /// 片段渲染器：负责把某种 <see cref="MarqueeSegment"/> 渲染成一个 UI 视图（RectTransform），
     /// 并提供创建 / 绑定 / 回收。视图由跑马灯统一做水平排列与对象池管理。

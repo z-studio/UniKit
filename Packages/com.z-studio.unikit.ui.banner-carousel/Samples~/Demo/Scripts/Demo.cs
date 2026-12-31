@@ -3,12 +3,12 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace ZStudio.UniKit.UI.BannerCarousel.Samples {
+namespace ZStudio.UniKit.UI.Samples {
     /// <summary>完整演示场景的控制器；界面控件的事件绑定已保存在场景中，运行时直接使用。</summary>
     public sealed class Demo : MonoBehaviour {
         [Header("演示内容")]
         [SerializeField]
-        private UI.BannerCarousel.BannerCarousel m_Carousel;
+        private BannerCarousel m_Carousel;
 
         [SerializeField]
         private BannerCarouselIndicators m_Indicators;
@@ -158,7 +158,7 @@ namespace ZStudio.UniKit.UI.BannerCarousel.Samples {
             m_Carousel.Transition = (BannerTransition)value;
         }
 
-        public void SetDirection(int value) => m_Carousel.Direction = (UI.BannerCarousel.BannerCarousel.SlideDirection)value;
+        public void SetDirection(int value) => m_Carousel.Direction = (BannerCarousel.SlideDirection)value;
 
         public void SetDwell(float value) {
             m_Carousel.DwellDuration = value;

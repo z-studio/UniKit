@@ -1,7 +1,7 @@
 using Spine.Unity;
 using UnityEngine;
 
-namespace ZStudio.UniKit.UI.Marquee.Spine {
+namespace ZStudio.UniKit.UI.Spine {
     /// <summary>
     /// 挂在 Spine 片段视图上：武装后每帧检测是否完全进入跑马灯 viewport，
     /// 首次满足时再 <see cref="SkeletonGraphic.AnimationState"/> 播放动画。

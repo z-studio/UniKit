@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-namespace ZStudio.UniKit.UI.Marquee.Editor {
+namespace ZStudio.UniKit.UI.Editor {
     [CustomEditor(typeof(Marquee))]
     [CanEditMultipleObjects]
     public class MarqueeEditor : UnityEditor.Editor {

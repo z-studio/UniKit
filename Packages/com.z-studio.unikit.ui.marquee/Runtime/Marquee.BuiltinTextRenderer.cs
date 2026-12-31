@@ -1,7 +1,7 @@
 using TMPro;
 using UnityEngine;
 
-namespace ZStudio.UniKit.UI.Marquee {
+namespace ZStudio.UniKit.UI {
     [RequireComponent(typeof(RectTransform))]
     public partial class Marquee {
         // ----------------------------------------------------------------

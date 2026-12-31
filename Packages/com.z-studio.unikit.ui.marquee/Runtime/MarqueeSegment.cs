@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace ZStudio.UniKit.UI.Marquee {
+namespace ZStudio.UniKit.UI {
     /// <summary>
     /// 跑马灯单条内容中的一个片段。一条 item 由若干片段按顺序水平排列组成，
     /// 从而支持「文本 + 图片 + spine」等任意组合。

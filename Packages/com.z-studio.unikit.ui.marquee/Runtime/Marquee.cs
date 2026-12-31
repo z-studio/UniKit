@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
-namespace ZStudio.UniKit.UI.Marquee {
+namespace ZStudio.UniKit.UI {
     [RequireComponent(typeof(RectTransform))]
     public partial class Marquee : MonoBehaviour {
         [Tooltip("决定显示范围。留空时使用自身的 RectTransform，建议添加 RectMask2D 裁剪超出范围的内容。")]

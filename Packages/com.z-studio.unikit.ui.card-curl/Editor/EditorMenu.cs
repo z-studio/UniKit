@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-namespace ZStudio.UniKit.UI.CardCurl.Editor {
+namespace ZStudio.UniKit.UI.Editor {
     internal static class EditorMenu {
         internal const string PackagePath = "Packages/com.z-studio.unikit.ui.card-curl";
 

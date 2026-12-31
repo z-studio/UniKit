@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ZStudio.UniKit.UI.Marquee {
+namespace ZStudio.UniKit.UI {
     /// <summary>绑定用途与宿主环境。扩展无需搜索父节点或猜测隐藏层级。</summary>
     public readonly struct MarqueeRenderContext {
         public RectTransform Viewport { get; }

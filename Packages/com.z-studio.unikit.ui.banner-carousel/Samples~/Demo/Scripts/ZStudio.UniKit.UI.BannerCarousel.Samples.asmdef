@@ -1,6 +1,6 @@
 {
     "name": "ZStudio.UniKit.UI.BannerCarousel.Samples",
-    "rootNamespace": "ZStudio.UniKit.UI.BannerCarousel",
+    "rootNamespace": "ZStudio.UniKit.UI.Samples",
     "references": [
         "ZStudio.UniKit.UI.BannerCarousel",
         "UnityEngine.UI",

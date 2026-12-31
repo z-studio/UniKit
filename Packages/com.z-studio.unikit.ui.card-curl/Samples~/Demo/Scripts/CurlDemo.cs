@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace ZStudio.UniKit.UI.CardCurl.Samples {
+namespace ZStudio.UniKit.UI.Samples {
     /// <summary>
     /// 示例操作入口。UI 和按钮事件保存在 Demo 场景中，可直接在 Inspector 查看与修改。
     /// 阅读顺序：订阅完成事件 → 调用牌的动作 → 更新操作说明。

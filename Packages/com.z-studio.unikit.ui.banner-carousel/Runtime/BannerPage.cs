@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace ZStudio.UniKit.UI.BannerCarousel {
+namespace ZStudio.UniKit.UI {
     /// <summary>单个视口的内容配置：可使用图片或完整的 UI 预制体（图片、Spine、文字等），同时配置时优先使用预制体。</summary>
     [Serializable]
     public class BannerPageContent {

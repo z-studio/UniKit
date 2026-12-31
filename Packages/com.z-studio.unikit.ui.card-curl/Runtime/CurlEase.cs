@@ -1,4 +1,4 @@
-namespace ZStudio.UniKit.UI.CardCurl {
+namespace ZStudio.UniKit.UI {
     public enum CurlEase {
         Linear = 1,
         InSine = 2,

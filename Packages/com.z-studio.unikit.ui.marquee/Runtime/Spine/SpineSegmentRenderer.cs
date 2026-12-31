@@ -1,7 +1,7 @@
 using Spine.Unity;
 using UnityEngine;
 
-namespace ZStudio.UniKit.UI.Marquee.Spine {
+namespace ZStudio.UniKit.UI.Spine {
     /// <summary>
     /// Spine 的布局根节点与绘制子节点分离：根节点表示最终占位，子节点处理骨骼原点与缩放。
     /// 测量始终使用 setup pose；播放状态和动画首帧不会改变环形布局的周期长度。
