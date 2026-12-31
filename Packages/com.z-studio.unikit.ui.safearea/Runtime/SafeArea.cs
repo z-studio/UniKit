@@ -30,27 +30,27 @@ namespace ZStudio.UniKit.UI {
         public struct EdgeInsets {
             [Min(0)]
             [Tooltip("相对于参考方向的上边缘。")]
-            public float top;
+            public float Top;
 
             [Min(0)]
             [Tooltip("相对于参考方向的右边缘。")]
-            public float right;
+            public float Right;
 
             [Min(0)]
             [Tooltip("相对于参考方向的下边缘。")]
-            public float bottom;
+            public float Bottom;
 
             [Min(0)]
             [Tooltip("相对于参考方向的左边缘。")]
-            public float left;
+            public float Left;
 
             public static EdgeInsets Zero => default;
 
             public readonly bool Approximately(in EdgeInsets other) =>
-                Mathf.Approximately(top, other.top)
-                && Mathf.Approximately(right, other.right)
-                && Mathf.Approximately(bottom, other.bottom)
-                && Mathf.Approximately(left, other.left);
+                Mathf.Approximately(Top, other.Top)
+                && Mathf.Approximately(Right, other.Right)
+                && Mathf.Approximately(Bottom, other.Bottom)
+                && Mathf.Approximately(Left, other.Left);
         }
 
         /// <summary>
@@ -131,10 +131,10 @@ namespace ZStudio.UniKit.UI {
             out float screenLeft
         ) {
             float[] referenceValues = {
-                referenceInsets.top,
-                referenceInsets.right,
-                referenceInsets.bottom,
-                referenceInsets.left
+                referenceInsets.Top,
+                referenceInsets.Right,
+                referenceInsets.Bottom,
+                referenceInsets.Left
             };
 
             int normalizedShift = (shift % 4 + 4) % 4;

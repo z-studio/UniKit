@@ -72,14 +72,14 @@ public sealed class CardCurlExample : MonoBehaviour {
     }
 
     private void OnEnable() {
-        card.onFlipComplete.AddListener(OnFlipCompleted);
-        card.onRecoveryComplete.AddListener(OnRecoveryCompleted);
+        card.OnFlipComplete.AddListener(OnFlipCompleted);
+        card.OnRecoveryComplete.AddListener(OnRecoveryCompleted);
     }
 
     private void OnDisable() {
         if (card) {
-            card.onFlipComplete.RemoveListener(OnFlipCompleted);
-            card.onRecoveryComplete.RemoveListener(OnRecoveryCompleted);
+            card.OnFlipComplete.RemoveListener(OnFlipCompleted);
+            card.OnRecoveryComplete.RemoveListener(OnRecoveryCompleted);
         }
     }
 
@@ -115,7 +115,7 @@ public sealed class CardCurlExample : MonoBehaviour {
 
 在 Inspector 的 **On Flip Complete** 中绑定翻开后的处理，在 **On Recovery Complete** 中绑定未翻开、回弹复原后的处理。例如可将后者绑定到场景中 AudioSource 的播放方法。
 
-`onRecoveryComplete` 在回弹动画结束、组件恢复空闲且画面已经复原后触发，每次完整回弹只通知一次。Flip Threshold 大于 0 时，在有效边角仅按下再松手也会走回弹流程；阈值为 0 时则按点击翻牌规则处理。
+`OnRecoveryComplete` 在回弹动画结束、组件恢复空闲且画面已经复原后触发，每次完整回弹只通知一次。Flip Threshold 大于 0 时，在有效边角仅按下再松手也会走回弹流程；阈值为 0 时则按点击翻牌规则处理。
 
 主动调用 Reset 或换图、禁用组件、尺寸变化导致操作取消，以及回弹被新的拖动、提示或翻牌打断，都不会触发复原完成事件。提示动画结束也不会触发。两个完成事件的回调内都可以立即重置、换图、发起下一次动作或销毁物体。
 

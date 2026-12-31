@@ -19,16 +19,16 @@ namespace ZStudio.UniKit.SFGen.Editor {
             "m_AtlasTexture", BindingFlags.Instance | BindingFlags.NonPublic);
 
         internal readonly struct Entry {
-            public readonly uint unicode;
-            public readonly string name;
-            public readonly RectInt pixels;
-            public readonly GlyphMetrics metrics;
+            public readonly uint Unicode;
+            public readonly string Name;
+            public readonly RectInt Pixels;
+            public readonly GlyphMetrics Metrics;
 
             public Entry(uint unicode, string name, RectInt pixels, GlyphMetrics metrics) {
-                this.unicode = unicode;
-                this.name = name;
-                this.pixels = pixels;
-                this.metrics = metrics;
+                Unicode = unicode;
+                Name = name;
+                Pixels = pixels;
+                Metrics = metrics;
             }
         }
 
@@ -71,8 +71,8 @@ namespace ZStudio.UniKit.SFGen.Editor {
         }
 
         internal static List<Entry> BuildEntries(SpriteFontSettings settings, SpriteFontSource source) {
-            if (settings.fontSize < 1 || settings.fontSize > 512 || settings.spaceWidth < 0 ||
-                settings.baseline < 0 || settings.baseline > settings.fontSize || settings.lineSpacing < 0) {
+            if (settings.FontSize < 1 || settings.FontSize > 512 || settings.SpaceWidth < 0 ||
+                settings.Baseline < 0 || settings.Baseline > settings.FontSize || settings.LineSpacing < 0) {
                 throw new InvalidOperationException("字号需要在 1–512 之间；基线在 0–字号之间；空格宽度和额外行距不能为负。");
             }
 
@@ -81,26 +81,26 @@ namespace ZStudio.UniKit.SFGen.Editor {
             var mapped = new Dictionary<string, uint>();
             var usedCharacters = new HashSet<uint>();
 
-            foreach (var mapping in settings.mappings) {
-                if (string.IsNullOrWhiteSpace(mapping.character)) {
+            foreach (var mapping in settings.Mappings) {
+                if (string.IsNullOrWhiteSpace(mapping.Character)) {
                     continue;
                 }
 
-                if (!byId.TryGetValue(mapping.spriteId, out var sprite)) {
+                if (!byId.TryGetValue(mapping.SpriteId, out var sprite)) {
                     throw new InvalidOperationException("有已填写字符的切片被删除或重新切片，请清除失效映射后重新填写。");
                 }
 
-                var parsed = ParseCharacters(mapping.character);
+                var parsed = ParseCharacters(mapping.Character);
 
-                if (parsed.Count != 1 || char.ConvertFromUtf32((int)parsed[0]) != mapping.character) {
+                if (parsed.Count != 1 || char.ConvertFromUtf32((int)parsed[0]) != mapping.Character) {
                     throw new InvalidOperationException($"切片「{sprite.name}」只能填写一个 Unicode 字符，留空则跳过。空格由工具自动生成。");
                 }
 
                 if (!usedCharacters.Add(parsed[0])) {
-                    throw new InvalidOperationException($"字符「{mapping.character}」重复。一个字符只能对应一个 Sprite。");
+                    throw new InvalidOperationException($"字符「{mapping.Character}」重复。一个字符只能对应一个 Sprite。");
                 }
 
-                if (!mapped.TryAdd(mapping.spriteId, parsed[0])) {
+                if (!mapped.TryAdd(mapping.SpriteId, parsed[0])) {
                     throw new InvalidOperationException($"切片「{sprite.name}」存在重复映射。");
                 }
             }
@@ -120,7 +120,7 @@ namespace ZStudio.UniKit.SFGen.Editor {
             var entries = new List<Entry>(sprites.Length + 1);
 
             for (var i = 0; i < sprites.Length; i++) {
-                if (settings.output != SpriteFontOutput.TextMeshPro && characters[i] > char.MaxValue) {
+                if (settings.Output != SpriteFontOutput.TextMeshPro && characters[i] > char.MaxValue) {
                     throw new InvalidOperationException($"UGUI Text 不支持字符 U+{characters[i]:X}。请仅生成 TextMeshPro 字体。");
                 }
 
@@ -136,21 +136,21 @@ namespace ZStudio.UniKit.SFGen.Editor {
                 }
 
                 // 归一化只改变排版尺寸，UV 始终使用真实切片，避免采样到相邻字符。
-                var scale = settings.fontSize / (settings.normalizeHeight ? rect.height : maxHeight);
+                var scale = settings.FontSize / (settings.NormalizeHeight ? rect.height : maxHeight);
                 var width = Mathf.Max(1, Mathf.RoundToInt(rect.width * scale));
                 var height = Mathf.Max(1, Mathf.RoundToInt(rect.height * scale));
-                var advance = width + settings.letterSpacing;
+                var advance = width + settings.LetterSpacing;
 
                 if (advance <= 0) {
                     throw new InvalidOperationException("字距过小，导致字符的前进宽度不大于零。");
                 }
 
                 entries.Add(new Entry(characters[i], sprites[i].name, pixels,
-                    new GlyphMetrics(width, height, 0, height - settings.baseline, advance)));
+                    new GlyphMetrics(width, height, 0, height - settings.Baseline, advance)));
             }
 
             entries.Add(new Entry(32, "空格（自动）", new RectInt(),
-                new GlyphMetrics(0, 0, 0, 0, settings.spaceWidth)));
+                new GlyphMetrics(0, 0, 0, 0, settings.SpaceWidth)));
             return entries;
         }
 
@@ -169,18 +169,18 @@ namespace ZStudio.UniKit.SFGen.Editor {
                 throw new InvalidOperationException("找不到 UniKit/Sprite Font Shader，请检查 SFGen 包是否完整导入。");
             }
 
-            if (s_AtlasTextureCache == null && settings.output != SpriteFontOutput.LegacyText) {
+            if (s_AtlasTextureCache == null && settings.Output != SpriteFontOutput.LegacyText) {
                 throw new InvalidOperationException("当前 TMP 版本的图集缓存结构不受支持。");
             }
 
             var owner = "SFGen:" + AssetDatabase.AssetPathToGUID(settingsPath);
-            var legacy = OwnedOutput(settings.legacyFont, owner);
-            var tmp = OwnedOutput(settings.tmpFont, owner);
+            var legacy = OwnedOutput(settings.LegacyFont, owner);
+            var tmp = OwnedOutput(settings.TmpFont, owner);
             var stem = settingsPath.Substring(0, settingsPath.LastIndexOf('.'));
             var legacyPath = stem + " Text.fontsettings";
             var tmpPath = stem + " TMP.asset";
-            var makeLegacy = settings.output != SpriteFontOutput.TextMeshPro;
-            var makeTMP = settings.output != SpriteFontOutput.LegacyText;
+            var makeLegacy = settings.Output != SpriteFontOutput.TextMeshPro;
+            var makeTMP = settings.Output != SpriteFontOutput.LegacyText;
 
             // 先检查所有输出，避免覆盖手工创建的同名资源或借用其他字体的材质。
             if (makeLegacy) {
@@ -192,31 +192,31 @@ namespace ZStudio.UniKit.SFGen.Editor {
             }
 
             // 复制配置后生成新字体，不通过复制过来的引用覆盖原配置的输出。
-            settings.legacyFont = legacy;
-            settings.tmpFont = tmp;
+            settings.LegacyFont = legacy;
+            settings.TmpFont = tmp;
             EditorUtility.SetDirty(settings);
 
             if (makeLegacy) {
-                if (settings.legacyFont == null) {
-                    settings.legacyFont = new Font(settings.name + " Text");
-                    AssetDatabase.CreateAsset(settings.legacyFont, legacyPath);
+                if (settings.LegacyFont == null) {
+                    settings.LegacyFont = new Font(settings.name + " Text");
+                    AssetDatabase.CreateAsset(settings.LegacyFont, legacyPath);
                     SetOwner(legacyPath, owner);
                 }
 
-                var embeddedAtlas = WriteAtlas(settings.legacyFont, source.Texture);
-                WriteLegacy(settings, entries, GetMaterial(settings.legacyFont, shader, embeddedAtlas));
+                var embeddedAtlas = WriteAtlas(settings.LegacyFont, source.Texture);
+                WriteLegacy(settings, entries, GetMaterial(settings.LegacyFont, shader, embeddedAtlas));
             }
 
             if (makeTMP) {
-                if (settings.tmpFont == null) {
-                    settings.tmpFont = ScriptableObject.CreateInstance<TMP_FontAsset>();
-                    settings.tmpFont.name = settings.name + " TMP";
-                    AssetDatabase.CreateAsset(settings.tmpFont, tmpPath);
+                if (settings.TmpFont == null) {
+                    settings.TmpFont = ScriptableObject.CreateInstance<TMP_FontAsset>();
+                    settings.TmpFont.name = settings.name + " TMP";
+                    AssetDatabase.CreateAsset(settings.TmpFont, tmpPath);
                     SetOwner(tmpPath, owner);
                 }
 
-                var embeddedAtlas = WriteAtlas(settings.tmpFont, source.Texture);
-                WriteTMP(settings, entries, GetMaterial(settings.tmpFont, shader, embeddedAtlas));
+                var embeddedAtlas = WriteAtlas(settings.TmpFont, source.Texture);
+                WriteTMP(settings, entries, GetMaterial(settings.TmpFont, shader, embeddedAtlas));
             }
 
             EditorUtility.SetDirty(settings);
@@ -302,26 +302,26 @@ namespace ZStudio.UniKit.SFGen.Editor {
         }
 
         private static void WriteLegacy(SpriteFontSettings settings, List<Entry> entries, Material material) {
-            var font = settings.legacyFont;
+            var font = settings.LegacyFont;
             var atlas = material.mainTexture;
             var infos = new CharacterInfo[entries.Count];
 
             for (var i = 0; i < entries.Count; i++) {
                 var entry = entries[i];
                 
-                var uv = new Rect((float)entry.pixels.x / atlas.width,
-                    (float)entry.pixels.y / atlas.height,
-                    (float)entry.pixels.width / atlas.width,
-                    (float)entry.pixels.height / atlas.height);
+                var uv = new Rect((float)entry.Pixels.x / atlas.width,
+                    (float)entry.Pixels.y / atlas.height,
+                    (float)entry.Pixels.width / atlas.width,
+                    (float)entry.Pixels.height / atlas.height);
                 
                 infos[i] = new CharacterInfo {
-                    index = (int)entry.unicode,
-                    size = settings.fontSize,
+                    index = (int)entry.Unicode,
+                    size = settings.FontSize,
                     minX = 0,
-                    maxX = (int)entry.metrics.width,
-                    minY = (int)(entry.metrics.horizontalBearingY - entry.metrics.height),
-                    maxY = (int)entry.metrics.horizontalBearingY,
-                    advance = (int)entry.metrics.horizontalAdvance,
+                    maxX = (int)entry.Metrics.width,
+                    minY = (int)(entry.Metrics.horizontalBearingY - entry.Metrics.height),
+                    maxY = (int)entry.Metrics.horizontalBearingY,
+                    advance = (int)entry.Metrics.horizontalAdvance,
                     uvBottomLeft = new Vector2(uv.xMin, uv.yMin),
                     uvBottomRight = new Vector2(uv.xMax, uv.yMin),
                     uvTopLeft = new Vector2(uv.xMin, uv.yMax),
@@ -334,9 +334,9 @@ namespace ZStudio.UniKit.SFGen.Editor {
             
             // Legacy Font 的基础度量没有公开 setter，必须写入 Unity 的序列化字段。
             var serialized = new SerializedObject(font);
-            serialized.FindProperty("m_FontSize").floatValue = settings.fontSize;
-            serialized.FindProperty("m_Ascent").floatValue = settings.fontSize - settings.baseline;
-            serialized.FindProperty("m_LineSpacing").floatValue = settings.fontSize + settings.lineSpacing;
+            serialized.FindProperty("m_FontSize").floatValue = settings.FontSize;
+            serialized.FindProperty("m_Ascent").floatValue = settings.FontSize - settings.Baseline;
+            serialized.FindProperty("m_LineSpacing").floatValue = settings.FontSize + settings.LineSpacing;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(font);
 
@@ -350,7 +350,7 @@ namespace ZStudio.UniKit.SFGen.Editor {
         }
 
         private static void WriteTMP(SpriteFontSettings settings, List<Entry> entries, Material material) {
-            var font = settings.tmpFont;
+            var font = settings.TmpFont;
             var atlas = (Texture2D)material.mainTexture;
             
             // 从切片直接建立静态位图字体，图集已保存为字体自己的子资产。
@@ -363,15 +363,15 @@ namespace ZStudio.UniKit.SFGen.Editor {
             font.faceInfo = new FaceInfo {
                 familyName = settings.name,
                 styleName = "Regular",
-                pointSize = settings.fontSize,
+                pointSize = settings.FontSize,
                 scale = 1,
-                lineHeight = settings.fontSize + settings.lineSpacing,
-                ascentLine = settings.fontSize - settings.baseline,
-                capLine = settings.fontSize - settings.baseline,
-                meanLine = (settings.fontSize - settings.baseline) * 0.5f,
+                lineHeight = settings.FontSize + settings.LineSpacing,
+                ascentLine = settings.FontSize - settings.Baseline,
+                capLine = settings.FontSize - settings.Baseline,
+                meanLine = (settings.FontSize - settings.Baseline) * 0.5f,
                 baseline = 0,
-                descentLine = -settings.baseline,
-                tabWidth = settings.spaceWidth
+                descentLine = -settings.Baseline,
+                tabWidth = settings.SpaceWidth
             };
             
             font.glyphTable.Clear();
@@ -379,11 +379,11 @@ namespace ZStudio.UniKit.SFGen.Editor {
 
             for (var i = 0; i < entries.Count; i++) {
                 var entry = entries[i];
-                var rect = entry.pixels;
-                var glyph = new Glyph((uint)i + 1, entry.metrics,
+                var rect = entry.Pixels;
+                var glyph = new Glyph((uint)i + 1, entry.Metrics,
                     new GlyphRect(rect.x, rect.y, rect.width, rect.height), 1, 0);
                 font.glyphTable.Add(glyph);
-                font.characterTable.Add(new TMP_Character(entry.unicode, font, glyph));
+                font.characterTable.Add(new TMP_Character(entry.Unicode, font, glyph));
             }
 
             // Apply 会触发 TMP.OnValidate，因此先备齐材质、图集和字形表。

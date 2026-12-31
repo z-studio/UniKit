@@ -23,7 +23,7 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
 
         public bool Cancelled { get; internal set; }
 
-        public readonly List<string> issues = new();
+        public readonly List<string> Issues = new();
     }
 
     /// <summary>
@@ -56,7 +56,7 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
             }
 
             var result = new FontReplacementResult();
-            var selected = preview.entries.Where(entry => entry.selected).ToArray();
+            var selected = preview.Entries.Where(entry => entry.Selected).ToArray();
             
             // 同一个磁盘文件只加载与保存一次，不为每个组件重复执行资产 I/O。
             var disk = selected.Where(entry => !entry.isLive).GroupBy(entry => entry.AssetPath)
@@ -83,7 +83,7 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
                         }
                     } catch (Exception exception) {
                         result.Skipped += disk[path].Count;
-                        result.issues.Add($"{path}: {exception.Message}");
+                        result.Issues.Add($"{path}: {exception.Message}");
                         disk.Remove(path);
                     }
                 }
@@ -112,7 +112,7 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
                     } catch (Exception exception) {
                         // 单个资产失败不终止后续资产；已成功保存的文件保留，错误单独汇总。
                         result.Skipped += disk[path].Count;
-                        result.issues.Add($"{path}: {exception.Message}");
+                        result.Issues.Add($"{path}: {exception.Message}");
                     }
                 }
 
@@ -136,7 +136,7 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
                         }
 
                         result.Skipped++;
-                        result.issues.Add($"{entry.AssetPath} / {entry.ObjectPath}: {exception.Message}；如有部分修改可 Undo。");
+                        result.Issues.Add($"{entry.AssetPath} / {entry.ObjectPath}: {exception.Message}；如有部分修改可 Undo。");
                     }
                 }
             } catch (OperationCanceledException) {
@@ -290,7 +290,7 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
             if (outcome == ReplacementOutcome.AlreadyUpdated) {
                 result.AlreadyUpdated++;
             } else {
-                result.issues.Add($"{entry.AssetPath} / {entry.ObjectPath}: 对象、原字体或材质已变化，请重新扫描。");
+                result.Issues.Add($"{entry.AssetPath} / {entry.ObjectPath}: 对象、原字体或材质已变化，请重新扫描。");
             }
         }
     }

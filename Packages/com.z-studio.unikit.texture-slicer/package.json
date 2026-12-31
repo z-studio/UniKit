@@ -12,6 +12,9 @@
   "author": {
     "name": "Z Studio"
   },
-  "dependencies": {},
+  "dependencies": {
+    "com.unity.modules.imageconversion": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0"
+  },
   "description": "A texture slicing tool that supports large-image tiling and even row/column division. It provides an interactive preview, overlapping edges, transparent cropping, slice exclusion, PNG and Sprite export, and coordinate lists, without modifying the source image's import settings."
 }

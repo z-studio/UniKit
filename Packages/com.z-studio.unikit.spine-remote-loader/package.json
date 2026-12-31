@@ -15,7 +15,9 @@
     "runtime"
   ],
   "dependencies": {
-    "com.esotericsoftware.spine.spine-unity": "4.2.0"
+    "com.esotericsoftware.spine.spine-unity": "4.2.0",
+    "com.unity.modules.unitywebrequest": "1.0.0",
+    "com.unity.modules.imageconversion": "1.0.0"
   },
   "samples": [
     {

@@ -7,7 +7,7 @@
 ## 环境与入口
 
 - Unity 6000.0 或更新版本。
-- 依赖 `com.unity.ugui`（包含 TextMeshPro）和 `com.unity.2d.sprite`。
+- 依赖 `com.unity.ugui`（包含 TextMeshPro）、`com.unity.2d.sprite` 和 `com.unity.modules.imageconversion`。
 - 菜单：**Tools → UniKit → SFGen**。
 
 生成器仅在编辑器中运行。输出使用包内的 `UniKit/Sprite Font` Shader，支持彩色图集、UI 顶点颜色、Mask 和 RectMask2D；无需为了生成字体导入 TMP Essential Resources。项目自身的 TMP 默认设置仍按 TMP 的正常流程配置。

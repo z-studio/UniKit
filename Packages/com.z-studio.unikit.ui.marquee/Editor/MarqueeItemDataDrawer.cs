@@ -73,11 +73,11 @@ namespace ZStudio.UniKit.UI.Editor {
 
                 body.y += line + k_Pad * 2f;
                 
-                var id = property.FindPropertyRelative(nameof(MarqueeItemData.id));
+                var id = property.FindPropertyRelative(nameof(MarqueeItemData.Id));
                 EditorGUI.PropertyField(body, id, new GUIContent("内容 ID（可选）", id.tooltip));
                 body.y += line + k_Pad;
                 
-                var count = property.FindPropertyRelative(nameof(MarqueeItemData.maxDisplayCount));
+                var count = property.FindPropertyRelative(nameof(MarqueeItemData.MaxDisplayCount));
                 EditorGUI.PropertyField(body, count, new GUIContent("最大展示次数", count.tooltip));
                 body.y += line + k_Pad * 2f;
 
@@ -85,7 +85,7 @@ namespace ZStudio.UniKit.UI.Editor {
                     body.height = line * 2f;
                     EditorGUI.HelpBox(body, "片段列表请单独选中对象编辑。", MessageType.Info);
                 } else {
-                    ReorderableList list = GetList(property, property.FindPropertyRelative(nameof(MarqueeItemData.segments)));
+                    ReorderableList list = GetList(property, property.FindPropertyRelative(nameof(MarqueeItemData.Segments)));
                     body.height = list.GetHeight();
                     list.DoList(body);
                 }
@@ -107,7 +107,7 @@ namespace ZStudio.UniKit.UI.Editor {
             height += line * 2f + k_Pad * 5f; // 标识与次数，分组间距
             height += property.serializedObject.isEditingMultipleObjects
                 ? line * 2f
-                : GetList(property, property.FindPropertyRelative(nameof(MarqueeItemData.segments))).GetHeight();
+                : GetList(property, property.FindPropertyRelative(nameof(MarqueeItemData.Segments))).GetHeight();
             return height;
         }
 
@@ -305,8 +305,8 @@ namespace ZStudio.UniKit.UI.Editor {
         }
 
         private static GUIContent BuildSummary(SerializedProperty property) {
-            string id = property.FindPropertyRelative(nameof(MarqueeItemData.id)).stringValue;
-            SerializedProperty segs = property.FindPropertyRelative(nameof(MarqueeItemData.segments));
+            string id = property.FindPropertyRelative(nameof(MarqueeItemData.Id)).stringValue;
+            SerializedProperty segs = property.FindPropertyRelative(nameof(MarqueeItemData.Segments));
 
             string body;
 

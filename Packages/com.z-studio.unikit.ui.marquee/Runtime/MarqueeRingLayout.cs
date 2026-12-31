@@ -8,14 +8,14 @@ namespace ZStudio.UniKit.UI {
     /// </summary>
     internal sealed class MarqueeRingLayout {
         internal readonly struct Placement {
-            public readonly long occurrence;
-            public readonly int index;
-            public readonly float center;
+            public readonly long Occurrence;
+            public readonly int Index;
+            public readonly float Center;
 
             public Placement(long occurrence, int index, float center) {
-                this.occurrence = occurrence;
-                this.index = index;
-                this.center = center;
+                Occurrence = occurrence;
+                Index = index;
+                Center = center;
             }
         }
 

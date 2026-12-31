@@ -8,18 +8,18 @@ namespace ZStudio.UniKit.UI {
     /// <summary>播放会话的唯一所有者。先脱离旧会话，再执行可能重入的回调或 await continuation。</summary>
     internal sealed class MarqueePlayback {
         private sealed class Session {
-            public Coroutine routine;
-            public MonoBehaviour owner;
-            public AwaitableCompletionSource completion;
-            public CancellationTokenRegistration registration;
-            public volatile bool cancellationRequested;
+            public Coroutine Routine;
+            public MonoBehaviour Owner;
+            public AwaitableCompletionSource Completion;
+            public CancellationTokenRegistration Registration;
+            public volatile bool CancellationRequested;
         }
 
         private Session m_Session;
         public int Version { get; private set; }
         public bool IsRunning => m_Session != null;
         public bool IsPaused { get; set; }
-        public bool CancellationRequested => m_Session is { cancellationRequested: true };
+        public bool CancellationRequested => m_Session is { CancellationRequested: true };
 
         public int Begin() {
             int expected = Version + 1;
@@ -35,11 +35,11 @@ namespace ZStudio.UniKit.UI {
 
         public void Register(AwaitableCompletionSource completion, CancellationToken token) {
             Session session = m_Session;
-            session.completion = completion;
+            session.Completion = completion;
 
             if (token.CanBeCanceled) {
-                session.registration = token.Register(
-                    static value => ((Session)value).cancellationRequested = true, session);
+                session.Registration = token.Register(
+                    static value => ((Session)value).CancellationRequested = true, session);
             }
         }
 
@@ -50,9 +50,9 @@ namespace ZStudio.UniKit.UI {
                 return;
             }
 
-            session.owner = owner;
+            session.Owner = owner;
 
-            if (session.cancellationRequested) {
+            if (session.CancellationRequested) {
                 Cancel(owner);
                 return;
             }
@@ -61,7 +61,7 @@ namespace ZStudio.UniKit.UI {
 
             // StartCoroutine 会同步执行到第一个 yield，期间可能已经发生重入。
             if (m_Session == session && version == Version) {
-                session.routine = coroutine;
+                session.Routine = coroutine;
             } else if (coroutine != null) {
                 owner.StopCoroutine(coroutine);
             }
@@ -75,13 +75,13 @@ namespace ZStudio.UniKit.UI {
                 return;
             }
 
-            MonoBehaviour runner = session.owner != null ? session.owner : owner;
+            MonoBehaviour runner = session.Owner != null ? session.Owner : owner;
 
-            if (session.routine != null && runner != null) {
-                runner.StopCoroutine(session.routine);
+            if (session.Routine != null && runner != null) {
+                runner.StopCoroutine(session.Routine);
             }
 
-            session.completion?.TrySetCanceled();
+            session.Completion?.TrySetCanceled();
         }
 
         public void Finish(int version, Action onComplete) {
@@ -91,15 +91,15 @@ namespace ZStudio.UniKit.UI {
 
             Session session = Detach();
 
-            if (session.cancellationRequested) {
-                session.completion?.TrySetCanceled();
+            if (session.CancellationRequested) {
+                session.Completion?.TrySetCanceled();
                 return;
             }
 
             try {
                 onComplete?.Invoke();
             } finally {
-                session.completion?.TrySetResult();
+                session.Completion?.TrySetResult();
             }
         }
 
@@ -107,7 +107,7 @@ namespace ZStudio.UniKit.UI {
             Session session = m_Session;
             m_Session = null;
             IsPaused = false;
-            session?.registration.Dispose();
+            session?.Registration.Dispose();
             return session;
         }
 
@@ -143,8 +143,8 @@ namespace ZStudio.UniKit.UI {
                                 Debug.LogException(cleanupFailure, owner);
                             }
 
-                            if (session.completion != null) {
-                                session.completion.TrySetException(failure);
+                            if (session.Completion != null) {
+                                session.Completion.TrySetException(failure);
                             } else {
                                 Debug.LogException(failure, owner);
                             }

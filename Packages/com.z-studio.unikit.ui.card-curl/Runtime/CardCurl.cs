@@ -88,10 +88,10 @@ namespace ZStudio.UniKit.UI {
         [SerializeField]
         private RectTransform m_Shadow;
 
-        public UnityEvent onFlipComplete = new();
+        public UnityEvent OnFlipComplete = new();
 
         [Tooltip("未翻开并完成回弹复原后触发。主动 Reset、提示结束或被打断的回弹不触发。")]
-        public UnityEvent onRecoveryComplete = new();
+        public UnityEvent OnRecoveryComplete = new();
 
         /// <summary>正在拖动、回弹、提示或翻牌。</summary>
         public bool IsBusy => m_State != State.Idle;
@@ -376,41 +376,41 @@ namespace ZStudio.UniKit.UI {
         }
 
         private struct Motion {
-            public Vector3 from, to;
-            public float duration, elapsed;
-            public CurlEase ease;
-            public int cycles;
+            public Vector3 From, To;
+            public float Duration, Elapsed;
+            public CurlEase Ease;
+            public int Cycles;
         }
 
         private void StartMotion(State state, Vector3 target, float duration, CurlEase ease, int cycles = 1) {
             m_State = state;
             m_Motion = new Motion {
-                from = m_FrontPosition,
-                to = target,
-                duration = Mathf.Max(0.001f, duration),
-                ease = ease,
-                cycles = cycles
+                From = m_FrontPosition,
+                To = target,
+                Duration = Mathf.Max(0.001f, duration),
+                Ease = ease,
+                Cycles = cycles
             };
         }
 
         private bool AdvanceMotion(float deltaTime) {
-            m_Motion.elapsed += deltaTime;
-            bool done = m_Motion.elapsed >= m_Motion.duration * m_Motion.cycles;
-            int cycle = Mathf.Min((int)(m_Motion.elapsed / m_Motion.duration), m_Motion.cycles - 1);
-            float t = done ? 1 : Mathf.Clamp01(m_Motion.elapsed / m_Motion.duration - cycle);
+            m_Motion.Elapsed += deltaTime;
+            bool done = m_Motion.Elapsed >= m_Motion.Duration * m_Motion.Cycles;
+            int cycle = Mathf.Min((int)(m_Motion.Elapsed / m_Motion.Duration), m_Motion.Cycles - 1);
+            float t = done ? 1 : Mathf.Clamp01(m_Motion.Elapsed / m_Motion.Duration - cycle);
 
             if (m_State == State.Hinting && (cycle & 1) != 0) {
                 t = 1 - t;
             }
 
-            float eased = m_Motion.ease switch {
+            float eased = m_Motion.Ease switch {
                 CurlEase.InSine => 1 - Mathf.Cos(t * Mathf.PI * 0.5f),
                 CurlEase.OutSine => Mathf.Sin(t * Mathf.PI * 0.5f),
                 CurlEase.InOutSine => (1 - Mathf.Cos(t * Mathf.PI)) * 0.5f,
                 _ => t
             };
 
-            m_FrontPosition = Vector3.LerpUnclamped(m_Motion.from, m_Motion.to, eased);
+            m_FrontPosition = Vector3.LerpUnclamped(m_Motion.From, m_Motion.To, eased);
             m_GeometryDirty = true;
             return done;
         }
@@ -428,8 +428,8 @@ namespace ZStudio.UniKit.UI {
                 if (m_State is State.PreparingFlip or State.Flipping) {
                     // 已提交的翻牌继续完成；把动画通道重映射到新尺寸，保留时钟。
                     m_FrontPosition = ResizePoint(m_FrontPosition);
-                    m_Motion.from = ResizePoint(m_Motion.from);
-                    m_Motion.to = ResizePoint(m_Motion.to);
+                    m_Motion.From = ResizePoint(m_Motion.From);
+                    m_Motion.To = ResizePoint(m_Motion.To);
                     m_BeginFrontPosition = CardPosition(m_CurrentDragArea);
                     UpdateLayout();
                 } else {
@@ -467,9 +467,9 @@ namespace ZStudio.UniKit.UI {
 
             // 状态与画面先完成，再允许业务在回调内 Reset、换图或销毁物体。
             if (completed) {
-                onFlipComplete?.Invoke();
+                OnFlipComplete?.Invoke();
             } else if (recovered) {
-                onRecoveryComplete?.Invoke();
+                OnRecoveryComplete?.Invoke();
             }
         }
 

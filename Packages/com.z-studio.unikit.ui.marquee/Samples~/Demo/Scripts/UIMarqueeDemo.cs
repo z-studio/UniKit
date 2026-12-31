@@ -1,23 +1,25 @@
-#if ENABLE_INPUT_SYSTEM
-#endif
 using System;
 using System.Collections.Generic;
 using TMPro;
-using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEditor.SceneManagement;
+#endif
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem.UI;
+#endif
 
 namespace ZStudio.UniKit.UI.Samples {
     /// <summary>
     /// 综合功能演示（自包含，打开场景直接运行，无需额外资源/prefab）。运行时构建两条跑马灯，
     /// 并用 **纯 UGUI**（配合 CanvasScaler 自适应分辨率）搭建完整控制台演示组件全部核心能力：
-    /// - Sequential（逐条）：缓动 <c>scrollEase</c>、Loop/Once 播放模式、<c>maxDisplayCount</c> 限定次数、短内容居中停留、
+    /// - Sequential（逐条）：缓动 <c>ScrollEase</c>、Loop/Once 播放模式、<c>MaxDisplayCount</c> 限定次数、短内容居中停留、
     ///   四方向、文本 + 图片混排、<c>PlayOnce</c> 一次性播放，以及
     ///   OnItemStart / OnItemComplete / OnLoopComplete / OnAllComplete / OnItemClicked 全事件。
-    /// - Continuous（无缝）：连续滚动、<c>scrollSpeed</c> 即时调速、<c>itemSpacing</c> / <c>direction</c> 改后
+    /// - Continuous（无缝）：连续滚动、<c>ScrollSpeed</c> 即时调速、<c>ItemSpacing</c> / <c>Direction</c> 改后
     ///   <c>Refresh()</c> 生效、混排、运行时 <c>AddItem</c> 追加、OnItemClicked。
     /// 左侧 UGUI 面板提供全部运行时控制，右侧 ScrollRect 实时显示事件日志。
     /// 所有屏幕文本使用英文，以保证任何默认字体下都能正确显示（不依赖中文字体）。
@@ -46,7 +48,7 @@ namespace ZStudio.UniKit.UI.Samples {
         // ---- 控制面板状态 ----
         private MarqueeDirection m_Direction = MarqueeDirection.Left;
         private int m_EaseIndex;
-        private bool m_Once; // Sequential playMode == Once
+        private bool m_Once; // Sequential PlayMode == Once
         private int m_AddedCount; // Continuous 运行时追加计数
 
         // 面板上需要动态更新文字的控件
@@ -91,10 +93,10 @@ namespace ZStudio.UniKit.UI.Samples {
 
             if (prebuilt) {
                 // 复用预创建的跑马灯，沿用其 Inspector 里配置的 items（显式 SetItems 以免依赖各自 Start 时序）
-                m_Sequential.SetItems(m_Sequential.items, startPlay: true);
-                m_Continuous.SetItems(m_Continuous.items, startPlay: true);
+                m_Sequential.SetItems(m_Sequential.Items, startPlay: true);
+                m_Continuous.SetItems(m_Continuous.Items, startPlay: true);
             } else {
-                // 显式 SetItems 启动，避免依赖各 UIMarquee.Start 的执行时序
+                // 显式 SetItems 启动，避免依赖各 Marquee.Start 的执行时序
                 m_Sequential.SetItems(m_SeqItems, startPlay: true);
                 m_Continuous.SetItems(m_ConItems, startPlay: true);
             }
@@ -125,20 +127,20 @@ namespace ZStudio.UniKit.UI.Samples {
 
         // Sequential 细化：演示居中停留、缓动、Loop 播放
         private void ConfigureSequentialDefaults(Marquee marquee) {
-            marquee.centerWhenFit = true;
-            marquee.centerDisplayDuration = 1.5f;
-            marquee.delayBeforeScroll = 0.4f;
-            marquee.scrollEase = s_Eases[m_EaseIndex];
-            marquee.playMode = MarqueePlayMode.Loop;
+            marquee.CenterWhenFit = true;
+            marquee.CenterDisplayDuration = 1.5f;
+            marquee.DelayBeforeScroll = 0.4f;
+            marquee.ScrollEase = s_Eases[m_EaseIndex];
+            marquee.PlayMode = MarqueePlayMode.Loop;
         }
 
         // 复用预创建对象时，用组件当前配置初始化控制面板显示状态
         private void SyncPanelStateFromComponents() {
-            m_Direction = m_Continuous.direction;
-            ScrollSpeed = m_Continuous.scrollSpeed;
-            Spacing = m_Continuous.itemSpacing;
-            m_Once = m_Sequential.playMode == MarqueePlayMode.Once;
-            m_EaseIndex = Mathf.Max(0, System.Array.IndexOf(s_Eases, m_Sequential.scrollEase));
+            m_Direction = m_Continuous.Direction;
+            ScrollSpeed = m_Continuous.ScrollSpeed;
+            Spacing = m_Continuous.ItemSpacing;
+            m_Once = m_Sequential.PlayMode == MarqueePlayMode.Once;
+            m_EaseIndex = Mathf.Max(0, System.Array.IndexOf(s_Eases, m_Sequential.ScrollEase));
         }
 
         // ------------------------------------------------------------------
@@ -213,11 +215,11 @@ namespace ZStudio.UniKit.UI.Samples {
             m_Sequential.OnItemComplete += (item, i) => Log($"[Seq] OnItemComplete #{i}");
             m_Sequential.OnLoopComplete += () => Log("[Seq] OnLoopComplete (round complete)");
             m_Sequential.OnAllComplete += () => Log("[Seq] OnAllComplete (all done — try Once mode)");
-            m_Sequential.OnItemClicked += (item, i) => Log($"[Seq] OnItemClicked  #{i} id=\"{item.id}\"");
+            m_Sequential.OnItemClicked += (item, i) => Log($"[Seq] OnItemClicked  #{i} id=\"{item.Id}\"");
         }
 
         private void SubscribeContinuous() {
-            m_Continuous.OnItemClicked += (item, i) => Log($"[Con] OnItemClicked  #{i} id=\"{item.id}\"");
+            m_Continuous.OnItemClicked += (item, i) => Log($"[Con] OnItemClicked  #{i} id=\"{item.Id}\"");
         }
 
         // ------------------------------------------------------------------
@@ -285,11 +287,11 @@ namespace ZStudio.UniKit.UI.Samples {
             ScrollSpeed = v;
 
             if (m_Sequential != null) {
-                m_Sequential.scrollSpeed = v; // 下一条滚动生效
+                m_Sequential.ScrollSpeed = v; // 下一条滚动生效
             }
 
             if (m_Continuous != null) {
-                m_Continuous.scrollSpeed = v; // 逐帧读取，立即生效
+                m_Continuous.ScrollSpeed = v; // 逐帧读取，立即生效
             }
 
             if (m_SpeedLabel != null) {
@@ -305,9 +307,9 @@ namespace ZStudio.UniKit.UI.Samples {
         }
 
         private void ApplySpacing() {
-            m_Continuous.itemSpacing = Spacing;
+            m_Continuous.ItemSpacing = Spacing;
             m_Continuous.Refresh();
-            Log($"[Con] itemSpacing={Spacing:0} + Refresh()");
+            Log($"[Con] ItemSpacing={Spacing:0} + Refresh()");
         }
 
         private void AddItemDemo() {
@@ -335,8 +337,8 @@ namespace ZStudio.UniKit.UI.Samples {
                 _ => MarqueeDirection.Left
             };
 
-            m_Sequential.direction = m_Direction;
-            m_Continuous.direction = m_Direction;
+            m_Sequential.Direction = m_Direction;
+            m_Continuous.Direction = m_Direction;
             
             // 方向改动需要重建布局才即时可见
             m_Sequential.Play();
@@ -347,19 +349,19 @@ namespace ZStudio.UniKit.UI.Samples {
 
         private void CycleEase() {
             m_EaseIndex = (m_EaseIndex + 1) % s_Eases.Length;
-            m_Sequential.scrollEase = s_Eases[m_EaseIndex];
+            m_Sequential.ScrollEase = s_Eases[m_EaseIndex];
             
-            // scrollEase 每帧读取，无需 Refresh
+            // ScrollEase 每帧读取，无需 Refresh
             m_EaseLabel.text = $"Ease: {s_Eases[m_EaseIndex]}  (cycle)";
-            Log($"[Seq] scrollEase = {s_Eases[m_EaseIndex]}");
+            Log($"[Seq] ScrollEase = {s_Eases[m_EaseIndex]}");
         }
 
         private void TogglePlayMode() {
             m_Once = !m_Once;
-            m_Sequential.playMode = m_Once ? MarqueePlayMode.Once : MarqueePlayMode.Loop;
+            m_Sequential.PlayMode = m_Once ? MarqueePlayMode.Once : MarqueePlayMode.Loop;
             m_Sequential.Play(); // 从头开始，使新播放模式生效
             m_PlayModeLabel.text = $"PlayMode: {(m_Once ? "Once" : "Loop")}  (toggle)";
-            Log($"[Seq] playMode = {(m_Once ? "Once" : "Loop")} (restarted)");
+            Log($"[Seq] PlayMode = {(m_Once ? "Once" : "Loop")} (restarted)");
         }
 
         // ------------------------------------------------------------------
@@ -371,8 +373,8 @@ namespace ZStudio.UniKit.UI.Samples {
                 MarqueeItemData.Text("Welcome to the UIMarquee full-feature demo!", "seq_welcome"),
                 MarqueeItemData.Text("Short text (centered dwell)", "seq_short"),
                 new MarqueeItemData(new MarqueeTextSegment("Mixed: "),
-                    new MarqueeImageSegment(m_DemoSprite) { size = new Vector2(32f, 32f) },
-                    new MarqueeTextSegment(" text + image in one item")) { id = "seq_mixed" },
+                    new MarqueeImageSegment(m_DemoSprite) { Size = new Vector2(32f, 32f) },
+                    new MarqueeTextSegment(" text + image in one item")) { Id = "seq_mixed" },
                 MarqueeItemData.Text("[Limited x2] This notice appears only twice, then is skipped.", "seq_limited",
                     cycles: 2),
                 MarqueeItemData.Text(
@@ -387,7 +389,7 @@ namespace ZStudio.UniKit.UI.Samples {
                 MarqueeItemData.Text("Continuous mode: items scroll end-to-end seamlessly", "con_tip1"),
                 MarqueeItemData.Text("* Limited-time event is live *", "con_tip2"),
                 new MarqueeItemData(new MarqueeTextSegment("Reward: "),
-                    new MarqueeImageSegment(m_DemoSprite) { size = new Vector2(28f, 28f) }) { id = "con_mixed" },
+                    new MarqueeImageSegment(m_DemoSprite) { Size = new Vector2(28f, 28f) }) { Id = "con_mixed" },
                 MarqueeItemData.Text("Click me to fire OnItemClicked", "con_click"),
                 MarqueeItemData.Image(m_DemoSprite, "con_icon"),
             };
@@ -440,17 +442,17 @@ namespace ZStudio.UniKit.UI.Samples {
             text.raycastTarget = true; // 点击事件需要
 
             var marquee = viewportGo.AddComponent<Marquee>();
-            marquee.viewport = viewport;
-            marquee.contentTemplate = template;
-            marquee.scrollMode = mode;
-            marquee.direction = direction;
-            marquee.scrollSpeed = ScrollSpeed;
-            marquee.itemSpacing = Spacing;
-            marquee.contentStartOffset = 10f;
-            marquee.centerDisplayDuration = 2f;
-            marquee.delayBeforeScroll = 0.5f;
-            marquee.playOnStart = false;
-            marquee.items = items;
+            marquee.Viewport = viewport;
+            marquee.ContentTemplate = template;
+            marquee.ScrollMode = mode;
+            marquee.Direction = direction;
+            marquee.ScrollSpeed = ScrollSpeed;
+            marquee.ItemSpacing = Spacing;
+            marquee.ContentStartOffset = 10f;
+            marquee.CenterDisplayDuration = 2f;
+            marquee.DelayBeforeScroll = 0.5f;
+            marquee.PlayOnStart = false;
+            marquee.Items = items;
 
             viewportGo.SetActive(true);
             return marquee;
@@ -710,15 +712,15 @@ namespace ZStudio.UniKit.UI.Samples {
         }
 
         private static string Preview(MarqueeItemData item) {
-            if (item == null || item.segments == null || item.segments.Count == 0) {
+            if (item == null || item.Segments == null || item.Segments.Count == 0) {
                 return "";
             }
 
             var parts = new List<string>();
 
-            foreach (MarqueeSegment seg in item.segments) {
+            foreach (MarqueeSegment seg in item.Segments) {
                 parts.Add(seg switch {
-                    MarqueeTextSegment t => t.text ?? "",
+                    MarqueeTextSegment t => t.Text ?? "",
                     MarqueeImageSegment => "<image>",
                     _ => $"<{seg.GetType().Name}>",
                 });

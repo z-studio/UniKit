@@ -111,12 +111,19 @@ dotnet_naming_symbols.non_private_static_fields.applicable_kinds = field
 dotnet_naming_symbols.non_private_static_fields.applicable_accessibilities = public, internal, protected, protected_internal, private_protected
 dotnet_naming_symbols.non_private_static_fields.required_modifiers = static
 
-# Non-private fields: count. More specific static and constant rules take precedence.
-dotnet_naming_rule.non_private_fields.symbols = non_private_fields
-dotnet_naming_rule.non_private_fields.style = camel
-dotnet_naming_rule.non_private_fields.severity = warning
-dotnet_naming_symbols.non_private_fields.applicable_kinds = field
-dotnet_naming_symbols.non_private_fields.applicable_accessibilities = public, internal, protected, protected_internal, private_protected
+# Public fields, including serialized and readonly fields: Count.
+dotnet_naming_rule.public_fields.symbols = public_fields
+dotnet_naming_rule.public_fields.style = pascal
+dotnet_naming_rule.public_fields.severity = warning
+dotnet_naming_symbols.public_fields.applicable_kinds = field
+dotnet_naming_symbols.public_fields.applicable_accessibilities = public
+
+# Internal and protected instance fields: count.
+dotnet_naming_rule.internal_and_protected_fields.symbols = internal_and_protected_fields
+dotnet_naming_rule.internal_and_protected_fields.style = camel
+dotnet_naming_rule.internal_and_protected_fields.severity = warning
+dotnet_naming_symbols.internal_and_protected_fields.applicable_kinds = field
+dotnet_naming_symbols.internal_and_protected_fields.applicable_accessibilities = internal, protected, protected_internal, private_protected
 
 # Local variables and parameters: damageAmount.
 dotnet_naming_rule.locals_and_parameters.symbols = locals_and_parameters

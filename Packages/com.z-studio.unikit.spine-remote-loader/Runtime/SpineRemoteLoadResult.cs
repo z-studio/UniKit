@@ -5,24 +5,24 @@ using UnityEngine;
 namespace ZStudio.UniKit.Spine {
     /// <summary>加载结果。调用 Dispose() 可停止播放并释放实例；重复调用是安全的。</summary>
     public sealed class SpineRemoteLoadResult : IDisposable {
-        public bool success;
-        public bool canceled;
-        public string error;
-        public string cacheKey;
+        public bool Success;
+        public bool IsCanceled;
+        public string Error;
+        public string CacheKey;
 
         // 每个实例独有、需要随实例一起销毁的运行时资源。
-        public SkeletonDataAsset skeletonDataAsset;
-        public SpineAtlasAsset atlasAsset;
-        public Material[] materials;
-        public GameObject gameObject;
-        public Component skeletonComponent;
+        public SkeletonDataAsset SkeletonDataAsset;
+        public SpineAtlasAsset AtlasAsset;
+        public Material[] Materials;
+        public GameObject GameObject;
+        public Component SkeletonComponent;
 
         internal SpineRemoteCacheEntry entry;
 
         public bool IsReleased { get; private set; }
 
-        public SkeletonGraphic SkeletonGraphic => skeletonComponent as SkeletonGraphic;
-        public SkeletonAnimation SkeletonAnimation => skeletonComponent as SkeletonAnimation;
+        public SkeletonGraphic SkeletonGraphic => SkeletonComponent as SkeletonGraphic;
+        public SkeletonAnimation SkeletonAnimation => SkeletonComponent as SkeletonAnimation;
 
         /// <summary>销毁实例和它的材质等资源。共享下载缓存可继续供其他实例使用。</summary>
         public void Dispose() {
@@ -31,23 +31,23 @@ namespace ZStudio.UniKit.Spine {
             }
 
             IsReleased = true;
-            Destroy(gameObject);
-            Destroy(skeletonDataAsset);
-            Destroy(atlasAsset);
+            Destroy(GameObject);
+            Destroy(SkeletonDataAsset);
+            Destroy(AtlasAsset);
 
-            if (materials != null) {
-                foreach (var material in materials) {
+            if (Materials != null) {
+                foreach (var material in Materials) {
                     Destroy(material);
                 }
             }
 
             entry?.Release();
             entry = null;
-            gameObject = null;
-            skeletonComponent = null;
-            skeletonDataAsset = null;
-            atlasAsset = null;
-            materials = null;
+            GameObject = null;
+            SkeletonComponent = null;
+            SkeletonDataAsset = null;
+            AtlasAsset = null;
+            Materials = null;
         }
 
         private static void Destroy(UnityEngine.Object asset) {
@@ -58,18 +58,18 @@ namespace ZStudio.UniKit.Spine {
 
         public static SpineRemoteLoadResult Fail(string error, string cacheKey = null) {
             return new SpineRemoteLoadResult {
-                success = false,
-                error = error,
-                cacheKey = cacheKey
+                Success = false,
+                Error = error,
+                CacheKey = cacheKey
             };
         }
 
         public static SpineRemoteLoadResult Canceled(string cacheKey = null) {
             return new SpineRemoteLoadResult {
-                success = false,
-                canceled = true,
-                error = "已取消",
-                cacheKey = cacheKey
+                Success = false,
+                IsCanceled = true,
+                Error = "已取消",
+                CacheKey = cacheKey
             };
         }
     }

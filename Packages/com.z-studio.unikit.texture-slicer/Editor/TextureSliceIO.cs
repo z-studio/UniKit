@@ -82,14 +82,14 @@ namespace ZStudio.UniKit.TextureSlicer.Editor {
 
         [Serializable]
         private sealed class Manifest {
-            public int version = 1;
-            public string source;
-            public string sourceGuid;
-            public int width;
-            public int height;
-            public string coordinates = "左下角像素坐标；Row/Column 从左上角开始，索引从 0 开始";
-            public TextureSliceOptions options;
-            public TextureSliceTile[] tiles;
+            public int Version = 1;
+            public string Source;
+            public string SourceGuid;
+            public int Width;
+            public int Height;
+            public string Coordinates = "左下角像素坐标；Row/Column 从左上角开始，索引从 0 开始";
+            public TextureSliceOptions Options;
+            public TextureSliceTile[] Tiles;
         }
 
         internal static string Export(Texture2D source, Texture2D readable, Color32[] pixels,
@@ -100,7 +100,7 @@ namespace ZStudio.UniKit.TextureSlicer.Editor {
                 throw new InvalidOperationException("请选择项目 Assets 内已导入的文件夹。");
             }
 
-            var selected = tiles.Where(tile => tile.included).ToArray();
+            var selected = tiles.Where(tile => tile.Included).ToArray();
 
             if (selected.Length == 0) {
                 throw new InvalidOperationException("没有选中任何可导出的切片。");
@@ -115,7 +115,7 @@ namespace ZStudio.UniKit.TextureSlicer.Editor {
             }
 
             foreach (var tile in tiles) {
-                tile.file = "";
+                tile.File = "";
             }
 
             try {
@@ -125,7 +125,7 @@ namespace ZStudio.UniKit.TextureSlicer.Editor {
                     var tile = selected[i];
                     progress?.Invoke($"写入 {i + 1}/{selected.Length}", (float)i / selected.Length);
                     
-                    var rect = tile.content;
+                    var rect = tile.Content;
                     var crop = new Texture2D(rect.width, rect.height, TextureFormat.RGBA32, false, !sourceImporter.sRGBTexture);
 
                     try {
@@ -138,9 +138,9 @@ namespace ZStudio.UniKit.TextureSlicer.Editor {
 
                         crop.SetPixels32(output);
                         crop.Apply();
-                        tile.file = $"{prefix}_r{tile.row:000}_c{tile.column:000}.png";
+                        tile.File = $"{prefix}_r{tile.Row:000}_c{tile.Column:000}.png";
                         
-                        var file = folder + "/" + tile.file;
+                        var file = folder + "/" + tile.File;
                         File.WriteAllBytes(file, crop.EncodeToPNG());
                         AssetDatabase.ImportAsset(file, ImportAssetOptions.ForceSynchronousImport);
                         
@@ -172,8 +172,8 @@ namespace ZStudio.UniKit.TextureSlicer.Editor {
                 if (manifest) {
                     var sourcePath = AssetDatabase.GetAssetPath(source);
                     var data = new Manifest {
-                        source = sourcePath, sourceGuid = AssetDatabase.AssetPathToGUID(sourcePath),
-                        width = readable.width, height = readable.height, options = options, tiles = tiles.ToArray()
+                        Source = sourcePath, SourceGuid = AssetDatabase.AssetPathToGUID(sourcePath),
+                        Width = readable.width, Height = readable.height, Options = options, Tiles = tiles.ToArray()
                     };
                     var file = folder + "/slices.json";
                     File.WriteAllText(file, JsonUtility.ToJson(data, true));
@@ -185,7 +185,7 @@ namespace ZStudio.UniKit.TextureSlicer.Editor {
                 AssetDatabase.DeleteAsset(folder);
 
                 foreach (var tile in tiles) {
-                    tile.file = "";
+                    tile.File = "";
                 }
 
                 throw;

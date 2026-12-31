@@ -22,6 +22,12 @@ UniKit 是 Z Studio 持续维护的 Unity 工具与组件集合，收集可复�
 | [Camera Scaler](Packages/com.z-studio.unikit.camera-scaler/README.md) | 根据参考分辨率与屏幕比例适配正交相机可视范围或透视相机视野角 | `com.z-studio.unikit.camera-scaler` |
 | [UI Card Curl（咪牌）](Packages/com.z-studio.unikit.ui.card-curl/README.md) | UGUI 四角/四边拖动与自动翻牌，支持回弹、提示、旋转及缩放，可配置点击翻牌 | `com.z-studio.unikit.ui.card-curl` |
 
+### Spine 动画
+
+| Kit | 主要用途 | 包目录 |
+| --- | --- | --- |
+| [Spine Remote Loader](Packages/com.z-studio.unikit.spine-remote-loader/README.md) | 按 URL 加载和播放 Spine 动画，支持 UI、场景物体与下载缓存 | `com.z-studio.unikit.spine-remote-loader` |
+
 ### 游戏表现
 
 | Kit | 主要用途 | 包目录 |
@@ -41,11 +47,25 @@ UniKit 是 Z Studio 持续维护的 Unity 工具与组件集合，收集可复�
 
 各 Kit 的配置方法、API、依赖及使用限制见对应文档。新增 Kit 时会继续扩展以上索引。
 
+## 脚本引用
+
+升级时请将公有字段改为 PascalCase，例如 `marquee.ScrollSpeed`。私有序列化字段和方法参数的命名规则不变。
+
+| 用途 | 命名空间 | 自定义程序集需引用 |
+| --- | --- | --- |
+| UI 组件 | `ZStudio.UniKit.UI` | 按需引用 `ZStudio.UniKit.UI.Marquee`、`ZStudio.UniKit.UI.BannerCarousel`、`ZStudio.UniKit.UI.CardCurl` 或 `ZStudio.UniKit.UI.SafeArea` |
+| UI 的 Spine 扩展 | `ZStudio.UniKit.UI.Spine` | 对应组件的程序集及其 `.Spine` 扩展 |
+| 远程加载 Spine | `ZStudio.UniKit.Spine` | `ZStudio.UniKit.SpineRemoteLoader` |
+| 相机适配 | `ZStudio.UniKit` | `ZStudio.UniKit.CameraScaler` |
+| 转盘 | `ZStudio.UniKit.LuckyWheel` | `ZStudio.UniKit.LuckyWheel` |
+| Shell（仅编辑器） | `ZStudio.UniKit.Editor` | `ZStudio.UniKit.Shell.Editor` |
+
 ## 环境要求
 
 - 当前各 Kit 的 `package.json` 均声明最低 Unity 版本为 **6000.0（Unity 6）**。
 - 本仓库工程使用 **Unity 6000.3.9f1**，具体版本以 [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt) 为准。
 - UI 类包、Lucky Wheel、Font Replacer 和 SFGen 声明了 UGUI 依赖；Lucky Wheel 还声明了 Audio 模块依赖，SFGen 还依赖 2D Sprite。已声明的依赖由 UPM 解析，具体以各包的 `package.json` 为准。
+- Spine Remote Loader 需要 spine-unity 4.2 及其 spine-csharp 依赖。安装到其他项目时，请先确保 UPM 可以解析这两个包。
 - Banner Carousel 和 Marquee 的 Spine 扩展是可选功能，核心组件不要求安装 Spine。
 - 包的必要依赖与示例依赖分别说明：例如 Card Curl 组件只要求 UGUI，它的示例还使用 Input System 和 URP。导入示例前请先按下表准备依赖。
 
@@ -105,6 +125,8 @@ UniKit/Packages/<包目录>/package.json
 | UI Marquee | `Scenes/Demo.unity` | 安装 Input System，启用新输入系统或 Both；体验逐条轮播和连续滚动，可选 Spine 功能见包文档 |
 | UI Card Curl | `Demo.unity` | 安装 Input System 和 URP，启用新输入系统或 Both；体验边角拖动、屏幕方向的自动翻牌、旋转、Reset 和 Hint |
 | Lucky Wheel | `Scenes/Demo.unity` | 安装 Input System，启用新输入系统或 Both；体验指定索引转动、等待结果、提交结果、取消及不等分奖格 |
+
+Spine Remote Loader 的 Demo 提供 `SpineRemoteSample.cs`，没有独立场景。导入后将脚本挂在空物体上，填写骨骼文件 URL，详见[示例说明](Packages/com.z-studio.unikit.spine-remote-loader/README.md)。
 
 例如 UI Card Curl 1.0.0 的场景位于 `Assets/Samples/UI Card Curl/1.0.0/Demo/Demo.unity`。路径中的显示名和版本取自该包的 `package.json`，随安装的包变化。
 

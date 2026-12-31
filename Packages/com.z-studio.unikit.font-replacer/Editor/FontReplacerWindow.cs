@@ -57,7 +57,7 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
 
         // 两个字体页签各自保存参数；切换页签不再丢失已选择的字体、材质和处理范围。
         [SerializeField]
-        private FontReplacementOptions m_OtherOptions = new() { kind = FontReplacementKind.UnityTextAndTextMesh };
+        private FontReplacementOptions m_OtherOptions = new() { Kind = FontReplacementKind.UnityTextAndTextMesh };
 
         [SerializeField]
         private bool m_ShowNotes;
@@ -95,7 +95,7 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
             minSize = new Vector2(460, 400);
 
             // 由已保存的材质引用恢复开关，避免“隐藏了自定义材质但仍在使用它”。
-            m_UseCustomMaterial = m_Options.targetMaterial != null;
+            m_UseCustomMaterial = m_Options.TargetMaterial != null;
             Selection.selectionChanged += OnSelectionChanged;
             Undo.undoRedoPerformed += OnUndoRedo;
         }
@@ -108,7 +108,7 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
 
         private void OnSelectionChanged() {
             // 只有 Selection 范围把当前选择作为输入；切换 Project 选择不影响其他范围的计划。
-            if (m_Options.scope == FontReplacementScope.SelectedHierarchyObjectsAndChildren && m_Preview != null) {
+            if (m_Options.Scope == FontReplacementScope.SelectedHierarchyObjectsAndChildren && m_Preview != null) {
                 InvalidatePreview("选择已改变，请重新扫描。");
             }
 
@@ -209,13 +209,13 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
 
         /// <summary>按字体类型、替换方式和范围显示必要字段，并维护选项之间的依赖关系。</summary>
         private void DrawOptions() {
-            var kind = (FontReplacementKind)GUILayout.Toolbar((int)m_Options.kind,
+            var kind = (FontReplacementKind)GUILayout.Toolbar((int)m_Options.Kind,
                 new[] { "TextMeshPro", "Unity Text / TextMesh" }, GUILayout.Height(22));
 
-            if (kind != m_Options.kind) {
+            if (kind != m_Options.Kind) {
                 (m_Options, m_OtherOptions) = (m_OtherOptions, m_Options);
-                m_Options.kind = kind;
-                m_UseCustomMaterial = m_Options.targetMaterial != null;
+                m_Options.Kind = kind;
+                m_UseCustomMaterial = m_Options.TargetMaterial != null;
             }
 
             EditorGUILayout.Space(6);
@@ -238,7 +238,7 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
             // 显示顺序与枚举数值分开，调整常用选项顺序不会改变已序列化的枚举含义。
             using (new EditorGUILayout.HorizontalScope()) {
                 GUILayout.Label("替换方式", GUILayout.Width(54));
-                m_Options.filter = (FontReplacementFilter)EditorGUILayout.IntPopup((int)m_Options.filter,
+                m_Options.Filter = (FontReplacementFilter)EditorGUILayout.IntPopup((int)m_Options.Filter,
                     new[] { "只替换源字体 → 目标字体", "所有字体 → 目标字体", "未设置或已丢失的字体 → 目标字体" },
                     new[] {
                         (int)FontReplacementFilter.ReplaceSourceFontOnly, (int)FontReplacementFilter.ReplaceAllFonts,
@@ -247,33 +247,33 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
             }
 
             EditorGUILayout.Space(3);
-            var type = m_Options.kind == FontReplacementKind.TextMeshPro ? typeof(TMP_FontAsset) : typeof(Font);
+            var type = m_Options.Kind == FontReplacementKind.TextMeshPro ? typeof(TMP_FontAsset) : typeof(Font);
 
             Object target;
 
             // 所有行使用相同的显式标签宽度，避免 ObjectField 内置标签与独立 Label 的边距差异。
             using (new EditorGUILayout.HorizontalScope()) {
-                if (m_Options.filter == FontReplacementFilter.ReplaceSourceFontOnly) {
+                if (m_Options.Filter == FontReplacementFilter.ReplaceSourceFontOnly) {
                     GUILayout.Label(new GUIContent("源字体", "被替换的字体；只处理使用它的组件。TMP 请选择 .asset 字体资产。"),
                         GUILayout.Width(54));
-                    m_Options.sourceFont = EditorGUILayout.ObjectField(m_Options.sourceFont, type, false);
+                    m_Options.SourceFont = EditorGUILayout.ObjectField(m_Options.SourceFont, type, false);
                     GUILayout.Label("→", GUILayout.Width(16));
                 }
 
                 GUILayout.Label(new GUIContent("目标字体", "替换后使用的字体。TMP 请选择 TMP Font Asset（.asset），不能直接使用 .ttf/.otf。"),
                     GUILayout.Width(54));
-                target = EditorGUILayout.ObjectField(m_Options.targetFont, type, false);
+                target = EditorGUILayout.ObjectField(m_Options.TargetFont, type, false);
             }
 
-            if (target != m_Options.targetFont) {
-                m_Options.targetFont = target;
+            if (target != m_Options.TargetFont) {
+                m_Options.TargetFont = target;
 
                 // 字体改变后，旧 preset 不再适合新图集，回到新字体的默认材质。
-                m_Options.targetMaterial = null;
+                m_Options.TargetMaterial = null;
                 m_UseCustomMaterial = false;
             }
 
-            if (m_Options.kind == FontReplacementKind.TextMeshPro && m_Options.targetFont != null) {
+            if (m_Options.Kind == FontReplacementKind.TextMeshPro && m_Options.TargetFont != null) {
                 EditorGUILayout.Space(3);
                 m_UseCustomMaterial = EditorGUILayout.ToggleLeft(
                     new GUIContent("指定目标材质", "默认使用目标字体材质；需要描边、阴影等样式时，指定该字体的 Material Preset。"),
@@ -284,12 +284,12 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
 
                     using (new EditorGUILayout.HorizontalScope()) {
                         GUILayout.Label("材质预设", GUILayout.Width(54));
-                        m_Options.targetMaterial = (Material)EditorGUILayout.ObjectField(
-                            m_Options.targetMaterial, typeof(Material), false);
+                        m_Options.TargetMaterial = (Material)EditorGUILayout.ObjectField(
+                            m_Options.TargetMaterial, typeof(Material), false);
                     }
                 } else {
                     // 关闭开关必须同时清空执行参数，不能只把材质输入框藏起来。
-                    m_Options.targetMaterial = null;
+                    m_Options.TargetMaterial = null;
                 }
             }
         }
@@ -301,7 +301,7 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
             // 下拉框按常用操作排列，与枚举声明顺序独立。
             using (new EditorGUILayout.HorizontalScope()) {
                 GUILayout.Label("替换范围", GUILayout.Width(54));
-                m_Options.scope = (FontReplacementScope)EditorGUILayout.IntPopup((int)m_Options.scope,
+                m_Options.Scope = (FontReplacementScope)EditorGUILayout.IntPopup((int)m_Options.Scope,
                     new[] { "Project 资源（文件夹含子文件夹）", "Hierarchy 选中的物体及子物体" },
                     new[] {
                         (int)FontReplacementScope.ProjectAssetsIncludingSubfolders,
@@ -309,7 +309,7 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
                     });
             }
 
-            switch (m_Options.scope) {
+            switch (m_Options.Scope) {
                 case FontReplacementScope.SelectedHierarchyObjectsAndChildren: {
                     EditorGUILayout.Space(3);
                     var count = Selection.gameObjects.Count(go => !EditorUtility.IsPersistent(go));
@@ -323,20 +323,20 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
                     // 共用同一行 Rect，避免 GUILayout 对不同内容分别计算高度，造成复选框上下错位。
                     var row = EditorGUILayout.GetControlRect(false, EditorGUIUtility.singleLineHeight);
                     EditorGUI.LabelField(new Rect(row.x, row.y, 54, row.height), "扫描选项");
-                    m_Options.includePrefabs = EditorGUI.ToggleLeft(new Rect(row.x + 58, row.y, 74, row.height),
-                        "预制体", m_Options.includePrefabs);
-                    m_Options.includeScenes = EditorGUI.ToggleLeft(new Rect(row.x + 132, row.y, 60, row.height),
-                        "场景", m_Options.includeScenes);
+                    m_Options.IncludePrefabs = EditorGUI.ToggleLeft(new Rect(row.x + 58, row.y, 74, row.height),
+                        "预制体", m_Options.IncludePrefabs);
+                    m_Options.IncludeScenes = EditorGUI.ToggleLeft(new Rect(row.x + 132, row.y, 60, row.height),
+                        "场景", m_Options.IncludeScenes);
                     
                     // 排除作为扫描选项的低频入口；收起时不再占用独立列表栏。
                     var changed = GUI.changed;
-                    var excludedCount = m_Options.excludedAssets.Count(asset => asset != null);
+                    var excludedCount = m_Options.ExcludedAssets.Count(asset => asset != null);
                     m_ShowExclusions = GUI.Toggle(new Rect(row.xMax - 104, row.y, 104, row.height),
                         m_ShowExclusions, new GUIContent($"排除资源 {excludedCount}", "编辑扫描时需要跳过的资源。"),
                         EditorStyles.miniButton);
                     GUI.changed = changed;
                     EditorGUILayout.Space(3);
-                    DrawAssets(m_Options.assets, "添加", true);
+                    DrawAssets(m_Options.Assets, "添加", true);
 
                     if (m_ShowExclusions) {
                         EditorGUILayout.Space(3);
@@ -344,10 +344,10 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
                         using (new EditorGUILayout.VerticalScope(Styles.AssetGroup)) {
                             using (new EditorGUILayout.HorizontalScope()) {
                                 DrawAssetHeading("排除资源", excludedCount);
-                                DrawAssetButtons(m_Options.excludedAssets, "添加", false);
+                                DrawAssetButtons(m_Options.ExcludedAssets, "添加", false);
                             }
 
-                            DrawAssets(m_Options.excludedAssets, "添加");
+                            DrawAssets(m_Options.ExcludedAssets, "添加");
                         }
                     }
 
@@ -360,7 +360,7 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
         private void DrawNotes() {
             using (new EditorGUILayout.VerticalScope(Styles.AssetGroup)) {
                 // 合并为一个按正文实际行高排版的文本块，避免每条 LabelField 的最小高度叠加。
-                var text = m_Options.kind == FontReplacementKind.TextMeshPro
+                var text = m_Options.Kind == FontReplacementKind.TextMeshPro
                     ? "材质：默认使用目标字体材质；描边、阴影等样式请指定目标 Material Preset。\n"
                     : "";
                 text += "保存：已打开场景支持 Undo，需手动保存；其他资产直接保存，使用版本控制回退。\n" +
@@ -495,12 +495,12 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
                 return error;
             }
 
-            if (m_Options.kind == FontReplacementKind.TextMeshPro && m_UseCustomMaterial
-                                                                  && m_Options.targetMaterial == null) {
+            if (m_Options.Kind == FontReplacementKind.TextMeshPro && m_UseCustomMaterial
+                                                                  && m_Options.TargetMaterial == null) {
                 return "请选择目标 Material Preset，或关闭“指定目标材质”使用默认材质。";
             }
 
-            if (m_Options.scope == FontReplacementScope.SelectedHierarchyObjectsAndChildren &&
+            if (m_Options.Scope == FontReplacementScope.SelectedHierarchyObjectsAndChildren &&
                 !Selection.gameObjects.Any(go => !EditorUtility.IsPersistent(go))) {
                 return "请在 Hierarchy 中选择场景物体。";
             }
@@ -511,7 +511,7 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
         /// <summary>固定底部操作区：基于全部勾选项计算数量和保存边界，不受搜索与分页限制。</summary>
         private void DrawActions() {
             var error = GetValidationMessage();
-            var selected = m_Preview?.entries.Where(entry => entry.selected).ToArray();
+            var selected = m_Preview?.Entries.Where(entry => entry.Selected).ToArray();
 
             using (new EditorGUILayout.HorizontalScope()) {
                 m_ShowNotes = GUILayout.Toggle(m_ShowNotes, "使用说明", GUI.skin.button,
@@ -559,12 +559,12 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
                 m_NextProgress = 0;
                 m_Preview = FontReplacementScanner.Scan(m_Options, Progress);
 
-                if (m_Preview.issues.Count > 0) {
+                if (m_Preview.Issues.Count > 0) {
                     // 窗口只展示少量摘要以免挤占列表，完整问题逐条写入 Console。
-                    m_Message = string.Join("\n", m_Preview.issues.Take(3));
+                    m_Message = string.Join("\n", m_Preview.Issues.Take(3));
                     m_MessageType = MessageType.Warning;
 
-                    foreach (var issue in m_Preview.issues) {
+                    foreach (var issue in m_Preview.Issues) {
                         Debug.LogWarning("Font Replacer: " + issue);
                     }
                 }
@@ -582,11 +582,11 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
 
         /// <summary>展示已有快照，不做资产扫描；按“搜索匹配 → 跨页勾选 → 当前页绘制”处理。</summary>
         private void DrawPreview() {
-            var entries = m_Preview.entries;
+            var entries = m_Preview.Entries;
             EditorGUILayout.LabelField($"3. 检查替换清单（{entries.Count} 项）", EditorStyles.boldLabel);
 
             if (entries.Count == 0) {
-                var message = m_Options.filter switch {
+                var message = m_Options.Filter switch {
                     FontReplacementFilter.ReplaceSourceFontOnly => "当前范围未发现使用源字体的组件，请检查源字体与范围。",
                     FontReplacementFilter.ReplaceUnassignedOrMissingFonts => "当前范围没有未设置字体或字体已丢失的组件。TMP 可能已自动使用默认字体。",
                     _ => "当前范围没有需要替换的组件，已使用目标字体的组件会自动跳过。"
@@ -636,8 +636,8 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
 
             // matches 包含所有搜索匹配页，selected 则包含整个计划，两个集合不能混为一谈。
             var matches = entries.Where(MatchesPreviewFilter).ToArray();
-            var selected = entries.Count(entry => entry.selected);
-            var matchedSelected = matches.Count(entry => entry.selected);
+            var selected = entries.Count(entry => entry.Selected);
+            var matchedSelected = matches.Count(entry => entry.Selected);
 
             using (new EditorGUILayout.HorizontalScope()) {
                 EditorGUILayout.LabelField($"匹配 {matches.Length} 项 / 总计 {entries.Count} 项");
@@ -655,7 +655,7 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
                 using (new EditorGUI.DisabledScope(selected == 0)) {
                     if (GUILayout.Button("全部取消", GUILayout.Width(76))) {
                         foreach (var entry in entries) {
-                            entry.selected = false;
+                            entry.Selected = false;
                         }
                     }
                 }
@@ -715,14 +715,14 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
         private void DrawEntry(FontReplacementEntry entry) {
             using (new EditorGUILayout.HorizontalScope(EditorStyles.helpBox)) {
                 using (new EditorGUILayout.VerticalScope()) {
-                    entry.selected = EditorGUILayout.ToggleLeft(new GUIContent(entry.ObjectPath, entry.ObjectPath),
-                        entry.selected, EditorStyles.boldLabel);
+                    entry.Selected = EditorGUILayout.ToggleLeft(new GUIContent(entry.ObjectPath, entry.ObjectPath),
+                        entry.Selected, EditorStyles.boldLabel);
                     var font = entry.OriginalFont != null ? entry.OriginalFont.name : "未指定 / 丢失";
-                    var targetName = m_Preview.options.targetFont != null
-                        ? m_Preview.options.targetFont.name : "目标字体已失效";
+                    var targetName = m_Preview.options.TargetFont != null
+                        ? m_Preview.options.TargetFont.name : "目标字体已失效";
                     EditorGUILayout.LabelField(new GUIContent(
                             $"{entry.ComponentType.Split('.').Last()} · {font} → {targetName}",
-                            $"原字体：{AssetDatabase.GetAssetPath(entry.OriginalFont)}\n目标字体：{AssetDatabase.GetAssetPath(m_Preview.options.targetFont)}"),
+                            $"原字体：{AssetDatabase.GetAssetPath(entry.OriginalFont)}\n目标字体：{AssetDatabase.GetAssetPath(m_Preview.options.TargetFont)}"),
                         EditorStyles.miniLabel);
                     var path = string.IsNullOrEmpty(entry.AssetPath) ? "未保存场景" : entry.AssetPath;
                     EditorGUILayout.LabelField(new GUIContent(path, path), EditorStyles.miniLabel);
@@ -760,21 +760,21 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
 
         // 明确的“仅选择筛选结果”：跨页生效，同时清除筛选外的选择。
         private void SelectOnlyMatchingEntries() {
-            foreach (var entry in m_Preview.entries) {
-                entry.selected = MatchesPreviewFilter(entry);
+            foreach (var entry in m_Preview.Entries) {
+                entry.Selected = MatchesPreviewFilter(entry);
             }
         }
 
         private void SetMatchingEntriesSelected(bool selected) {
             // “匹配项”包含所有匹配页，而非仅当前页；其他搜索结果保留原勾选状态。
-            foreach (var entry in m_Preview.entries.Where(MatchesPreviewFilter)) {
-                entry.selected = selected;
+            foreach (var entry in m_Preview.Entries.Where(MatchesPreviewFilter)) {
+                entry.Selected = selected;
             }
         }
 
         private void Apply() {
             // 执行前固定总勾选数，用于取消后计算尚未处理的条目；实际改写由 Applier 再校验。
-            var selected = m_Preview.entries.Where(entry => entry.selected).ToArray();
+            var selected = m_Preview.Entries.Where(entry => entry.Selected).ToArray();
 
             try {
                 m_NextProgress = 0;
@@ -800,15 +800,15 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
                     m_Message += $"\n磁盘资产修改 {result.AssetChanges} 项，已保存。";
                 }
 
-                if (result.issues.Count > 0) {
-                    m_Message += "\n" + string.Join("\n", result.issues.Take(3));
+                if (result.Issues.Count > 0) {
+                    m_Message += "\n" + string.Join("\n", result.Issues.Take(3));
                 }
 
-                foreach (var issue in result.issues) {
+                foreach (var issue in result.Issues) {
                     Debug.LogWarning("Font Replacer: " + issue);
                 }
 
-                m_MessageType = result.Cancelled || result.issues.Count > 0 ? MessageType.Warning : MessageType.Info;
+                m_MessageType = result.Cancelled || result.Issues.Count > 0 ? MessageType.Warning : MessageType.Info;
             } catch (Exception exception) {
                 m_Message = $"替换中断：{exception.Message}。请检查已完成的修改并重新扫描。";
                 m_MessageType = MessageType.Error;

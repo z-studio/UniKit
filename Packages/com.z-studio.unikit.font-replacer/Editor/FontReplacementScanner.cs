@@ -16,7 +16,7 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
     /// </summary>
     public sealed class FontReplacementEntry {
         // 只决定是否直接应用这一行；取消勾选不能阻止源 Prefab 修改通过继承传播到实例。
-        public bool selected = true;
+        public bool Selected = true;
 
         /// <summary>所属资产路径；尚未保存的场景可能为空。</summary>
         public string AssetPath { get; internal set; }
@@ -46,8 +46,8 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
 
     /// <summary>一次扫描的完整计划。entries 可逐项勾选，issues 记录未能完整扫描的资产。</summary>
     public sealed class FontReplacementPreview {
-        public readonly List<FontReplacementEntry> entries = new();
-        public readonly List<string> issues = new();
+        public readonly List<FontReplacementEntry> Entries = new();
+        public readonly List<string> Issues = new();
 
         // 参数与原窗口解耦；应用计划时不重新读取窗口里的可变选项。
         internal FontReplacementOptions options;
@@ -77,7 +77,7 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
                 options = JsonUtility.FromJson<FontReplacementOptions>(JsonUtility.ToJson(options))
             };
 
-            if (options.scope == FontReplacementScope.SelectedHierarchyObjectsAndChildren) {
+            if (options.Scope == FontReplacementScope.SelectedHierarchyObjectsAndChildren) {
                 var roots = Selection.gameObjects.Where(go => !EditorUtility.IsPersistent(go) &&
                                                               go.scene.IsValid()
                                                               && !EditorSceneManager.IsPreviewScene(go.scene)).ToArray();
@@ -101,7 +101,7 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
                 for (var i = 0; i < paths.Count; i++) {
                     var path = paths[i];
                     progress?.Invoke(path, (float)i / paths.Count);
-                    var start = preview.entries.Count;
+                    var start = preview.Entries.Count;
 
                     try {
                         VisitAsset(path, (roots, live) => ScanRoots(roots, path, live,
@@ -112,10 +112,10 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
                         throw;
                     } catch (Exception exception) {
                         // 资产未完整扫描就不能保留其中已经生成的行，否则用户会误以为预览完整。
-                        preview.entries.RemoveRange(start, preview.entries.Count - start);
+                        preview.Entries.RemoveRange(start, preview.Entries.Count - start);
                         
                         // 普通资产错误保留诊断，让其余资产仍可进入预览。
-                        preview.issues.Add($"{path}: {exception.Message}");
+                        preview.Issues.Add($"{path}: {exception.Message}");
                     }
                 }
             }
@@ -138,7 +138,7 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
         /// <summary>把文件夹与显式资产展开为去重、排序后的路径，统一应用资产类型开关。</summary>
         internal static List<string> CollectAssets(FontReplacementOptions options) {
             var paths = new HashSet<string>(StringComparer.Ordinal);
-            var inputs = options.assets.Where(asset => asset != null).Select(AssetDatabase.GetAssetPath).ToArray();
+            var inputs = options.Assets.Where(asset => asset != null).Select(AssetDatabase.GetAssetPath).ToArray();
 
             if (inputs.Length == 0) {
                 throw new ArgumentException("请添加 Assets 下的文件夹、场景或 Prefab。");
@@ -150,19 +150,19 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
                 }
 
                 if (AssetDatabase.IsValidFolder(path)) {
-                    if (options.includePrefabs) {
+                    if (options.IncludePrefabs) {
                         AddFound("t:Prefab", path, paths);
                     }
 
-                    if (options.includeScenes) {
+                    if (options.IncludeScenes) {
                         AddFound("t:Scene", path, paths);
                     }
                 } else if (path.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase)) {
-                    if (options.includePrefabs) {
+                    if (options.IncludePrefabs) {
                         paths.Add(path);
                     }
                 } else if (path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase)) {
-                    if (options.includeScenes) {
+                    if (options.IncludeScenes) {
                         paths.Add(path);
                     }
                 } else {
@@ -203,7 +203,7 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
             for (var i = 0; i < components.Length; i++) {
                 var component = components[i];
 
-                if (component == null || !FontReplacementComponent.Supports(component, preview.options.kind)) {
+                if (component == null || !FontReplacementComponent.Supports(component, preview.options.Kind)) {
                     continue;
                 }
 
@@ -213,7 +213,7 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
                     continue;
                 }
 
-                preview.entries.Add(new FontReplacementEntry {
+                preview.Entries.Add(new FontReplacementEntry {
                     AssetPath = assetPath,
                     ObjectPath = objectPath,
                     ComponentType = component.GetType().FullName,

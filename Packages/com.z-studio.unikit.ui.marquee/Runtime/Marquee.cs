@@ -4,74 +4,67 @@ using System.Collections.Generic;
 using System.Threading;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace ZStudio.UniKit.UI {
     [RequireComponent(typeof(RectTransform))]
     public partial class Marquee : MonoBehaviour {
         [Tooltip("决定显示范围。留空时使用自身的 RectTransform，建议添加 RectMask2D 裁剪超出范围的内容。")]
-        public RectTransform viewport;
+        public RectTransform Viewport;
 
         [Tooltip("运行时隐藏模板，复制其中的 TextMeshProUGUI 显示文字，复制 Image 显示图片。留空时使用可视区域下的第一个子节点。")]
-        public RectTransform contentTemplate;
+        public RectTransform ContentTemplate;
 
         [Tooltip("跑马灯条目：可混排文本、图片与扩展片段")]
-        public List<MarqueeItemData> items = new();
+        public List<MarqueeItemData> Items = new();
 
         [Tooltip("逐条播放时，一条结束后再显示下一条。无缝连续滚动时，多条内容首尾相接，匀速循环。")]
-        public MarqueeScrollMode scrollMode = MarqueeScrollMode.Sequential;
+        public MarqueeScrollMode ScrollMode = MarqueeScrollMode.Sequential;
 
         [Tooltip("滚动方向")]
-        public MarqueeDirection direction = MarqueeDirection.Left;
+        public MarqueeDirection Direction = MarqueeDirection.Left;
 
         [Tooltip("循环播放会反复遍历列表，跳过已达展示上限的内容。仅播放一轮时，每条最多显示一次。")]
-        public MarqueePlayMode playMode = MarqueePlayMode.Loop;
+        public MarqueePlayMode PlayMode = MarqueePlayMode.Loop;
 
-        [FormerlySerializedAs("edgeMargin")]
         [Tooltip("控制每条内容开始滚动前的显示位置。设为 0 时贴边显示，数值越大，内容越靠视口内部。短内容居中显示时忽略此值。")]
         [Min(0f)]
-        public float contentStartOffset = 10f;
+        public float ContentStartOffset = 10f;
 
         [Tooltip("沿滚动方向能完整显示时，勾选后居中静止，到时切换下一条。取消勾选后，即使放得下也会滚动。")]
-        public bool centerWhenFit = true;
+        public bool CenterWhenFit = true;
 
-        [FormerlySerializedAs("displayDurationWhenFit")]
         [Tooltip("内容居中静止显示多少秒后切换到下一条。")]
         [Min(0.1f)]
-        public float centerDisplayDuration = 3f;
+        public float CenterDisplayDuration = 3f;
 
-        [FormerlySerializedAs("displayDurationBeforeScroll")]
         [Tooltip("每条需要滚动的内容在起始位置停留多少秒。设为 0 时立即滚动。")]
         [Min(0f)]
-        public float delayBeforeScroll = 1f;
+        public float DelayBeforeScroll = 1f;
 
         [Tooltip("每秒移动的像素数。使用缓动时按此速度计算总时长，实际速度随曲线变化。")]
         [Min(1f)]
-        public float scrollSpeed = 100f;
+        public float ScrollSpeed = 100f;
 
-        [FormerlySerializedAs("ease")]
         [Tooltip("控制滚动时的加速和减速。选择自定义曲线可自行设置移动过程。")]
-        public MarqueeEase scrollEase = MarqueeEase.Linear;
+        public MarqueeEase ScrollEase = MarqueeEase.Linear;
 
-        [FormerlySerializedAs("customCurve")]
         [Tooltip("横轴为已用时间比例，纵轴为移动距离比例。通常从 (0, 0) 开始，到 (1, 1) 结束。")]
-        public AnimationCurve customScrollCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
+        public AnimationCurve CustomScrollCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
 
-        [FormerlySerializedAs("spacing")]
         [Tooltip("连续滚动时，上一条内容末尾与下一条内容开头的距离。")]
         [Min(0f)]
-        public float itemSpacing = 40f;
+        public float ItemSpacing = 40f;
 
         [Tooltip("同一条内容里相邻文字、图片或动画之间的水平距离。")]
         [Min(0f)]
-        public float segmentSpacing = 4f;
+        public float SegmentSpacing = 4f;
 
         [Tooltip("组件首次启动时，如果播放列表不为空，自动开始播放。")]
-        public bool playOnStart = true;
+        public bool PlayOnStart = true;
 
         [Tooltip("勾选后，滚动和停留计时不受游戏时间缩放影响。即使 Time.timeScale 为 0 也会继续播放。")]
-        public bool ignoreTimeScale = false;
+        public bool IgnoreTimeScale = false;
 
         // ---- 事件回调 ----
         /// <summary>开始展示某条目时触发（item, index）。Continuous 模式下不触发。</summary>
@@ -112,7 +105,7 @@ namespace ZStudio.UniKit.UI {
         private bool m_ResumePaused;
         private bool m_RaycasterChecked;
 
-        // 本次 Sequential 播放是否强制 Once 语义（忽略 playMode=Loop）；PlaySequenceOnceAsync 使用
+        // 本次 Sequential 播放是否强制 Once 语义（忽略 PlayMode=Loop）；PlaySequenceOnceAsync 使用
         private bool m_ForceOnce;
 
         public bool IsPlaying => m_Playback.IsRunning;
@@ -126,16 +119,16 @@ namespace ZStudio.UniKit.UI {
         public int CurrentIndex { get; private set; } = -1;
 
         private void Awake() {
-            if (viewport == null) {
-                viewport = GetComponent<RectTransform>();
+            if (Viewport == null) {
+                Viewport = GetComponent<RectTransform>();
             }
 
-            if (contentTemplate == null && viewport != null && viewport.childCount > 0) {
-                contentTemplate = viewport.GetChild(0) as RectTransform;
+            if (ContentTemplate == null && Viewport != null && Viewport.childCount > 0) {
+                ContentTemplate = Viewport.GetChild(0) as RectTransform;
             }
 
-            if (contentTemplate == null) {
-                Debug.LogError("Marquee: contentTemplate 未设置，且 viewport 下无子节点。", this);
+            if (ContentTemplate == null) {
+                Debug.LogError("Marquee: 未指定内容样式模板，且可视区域下无子节点。", this);
                 return;
             }
 
@@ -143,18 +136,18 @@ namespace ZStudio.UniKit.UI {
         }
 
         private void Start() {
-            if (contentTemplate == null) {
+            if (ContentTemplate == null) {
                 return;
             }
 
             // 仅当尚未被外部 SetItems 初始化时，才从 Inspector 的 items 字段初始化，
             // 避免覆盖用户在 Start 之前通过 API 设置的数据。
             if (m_Items == null) {
-                SetItemsInternal(items is { Count: > 0 } ? new List<MarqueeItemData>(items)
+                SetItemsInternal(Items is { Count: > 0 } ? new List<MarqueeItemData>(Items)
                     : new List<MarqueeItemData>());
             }
 
-            if (playOnStart && !IsPlaying && m_Items.Count > 0) {
+            if (PlayOnStart && !IsPlaying && m_Items.Count > 0) {
                 Play();
             }
         }
@@ -182,13 +175,13 @@ namespace ZStudio.UniKit.UI {
             CancelRun();
             m_Content?.Dispose();
 
-            if (m_ContentInitialized && contentTemplate != null) {
-                contentTemplate.gameObject.SetActive(m_TemplateWasActive);
+            if (m_ContentInitialized && ContentTemplate != null) {
+                ContentTemplate.gameObject.SetActive(m_TemplateWasActive);
             }
         }
 
         private void Update() {
-            m_Content?.SetTimeMode(ignoreTimeScale);
+            m_Content?.SetTimeMode(IgnoreTimeScale);
 
             // CancellationToken 可以从任意线程取消，只在 Unity 主线程操作协程和视图。
             if (m_Playback.CancellationRequested) {
@@ -197,13 +190,13 @@ namespace ZStudio.UniKit.UI {
         }
 
         private void SetupContent() {
-            if (viewport == null || contentTemplate == null) {
+            if (Viewport == null || ContentTemplate == null) {
                 return;
             }
 
             var renderers = new List<IMarqueeSegmentRenderer>();
-            var image = contentTemplate.GetComponentInChildren<Image>(true);
-            var text = contentTemplate.GetComponentInChildren<TextMeshProUGUI>(true);
+            var image = ContentTemplate.GetComponentInChildren<Image>(true);
+            var text = ContentTemplate.GetComponentInChildren<TextMeshProUGUI>(true);
 
             if (image != null) {
                 renderers.Add(new BuiltinImageRenderer(image.rectTransform));
@@ -213,10 +206,10 @@ namespace ZStudio.UniKit.UI {
                 renderers.Add(new BuiltinTextRenderer(text.rectTransform));
             }
 
-            m_TemplateWasActive = contentTemplate.gameObject.activeSelf;
+            m_TemplateWasActive = ContentTemplate.gameObject.activeSelf;
             m_ContentInitialized = true;
-            contentTemplate.gameObject.SetActive(false);
-            m_Content = new MarqueeContentLayout(this, viewport, renderers);
+            ContentTemplate.gameObject.SetActive(false);
+            m_Content = new MarqueeContentLayout(this, Viewport, renderers);
             m_SeqUnit = m_Content.SequentialUnit;
         }
 
@@ -290,8 +283,8 @@ namespace ZStudio.UniKit.UI {
             m_ForceOnce = false;
             int index = Mathf.Max(0, m_ResumeIndex);
 
-            if (scrollMode == MarqueeScrollMode.Sequential && index < m_Remaining.Count
-                                                           && m_Items[index]?.maxDisplayCount > 0) {
+            if (ScrollMode == MarqueeScrollMode.Sequential && index < m_Remaining.Count
+                                                           && m_Items[index]?.MaxDisplayCount > 0) {
                 m_Remaining[index]++;
             }
 
@@ -309,7 +302,7 @@ namespace ZStudio.UniKit.UI {
             }
 
             m_Content?.ClearUnit(m_SeqUnit);
-            m_SeqUnit?.root.gameObject.SetActive(false);
+            m_SeqUnit?.Root.gameObject.SetActive(false);
             ReleaseAllActiveUnits();
             m_Ring.Clear();
             CurrentIndex = -1;
@@ -326,7 +319,7 @@ namespace ZStudio.UniKit.UI {
 
             if (newItem != null) {
                 m_Items.Add(newItem);
-                m_Remaining.Add(newItem.maxDisplayCount);
+                m_Remaining.Add(newItem.MaxDisplayCount);
                 m_LayoutDirty = true;
             }
         }
@@ -338,7 +331,7 @@ namespace ZStudio.UniKit.UI {
             if (newItems is { Count: > 0 }) {
                 foreach (MarqueeItemData item in newItems) {
                     m_Items.Add(item);
-                    m_Remaining.Add(item?.maxDisplayCount ?? 0);
+                    m_Remaining.Add(item?.MaxDisplayCount ?? 0);
                     m_LayoutDirty = true;
                 }
             }
@@ -366,7 +359,7 @@ namespace ZStudio.UniKit.UI {
             m_ForceOnce = false;
 
             ReleaseContinuousUnits();
-            m_SeqUnit.root.gameObject.SetActive(true);
+            m_SeqUnit.Root.gameObject.SetActive(true);
             StartPlayback(RunOnce(runId, item, onComplete), runId);
         }
 
@@ -400,18 +393,18 @@ namespace ZStudio.UniKit.UI {
             RegisterPendingOnce(acs, cancellationToken); // 须在 BeginRun 之后：BeginRun 已取消上一个挂起的 await
 
             ReleaseContinuousUnits();
-            m_SeqUnit.root.gameObject.SetActive(true);
+            m_SeqUnit.Root.gameObject.SetActive(true);
             StartPlayback(RunOnce(runId, item, null), runId);
             return result;
         }
 
         /// <summary>
-        /// 以 Once 语义播放整个条目序列（忽略 <see cref="playMode"/> 的 Loop）的 async 版本：
+        /// 以 Once 语义播放整个条目序列（忽略 <see cref="PlayMode"/> 的 Loop）的 async 版本：
         /// await 直到全部条目播放完毕（等价于等待 <see cref="OnAllComplete"/>）。仅 Sequential 模式有意义。
         /// 被打断或 <paramref name="cancellationToken"/> 取消时，await 处抛出 <see cref="OperationCanceledException"/>。
         /// </summary>
         public Awaitable PlaySequenceOnceAsync(int startIndex = 0, CancellationToken cancellationToken = default) {
-            if (scrollMode == MarqueeScrollMode.Continuous) {
+            if (ScrollMode == MarqueeScrollMode.Continuous) {
                 Debug.LogWarning("Marquee: PlaySequenceOnceAsync 仅适用于 Sequential 模式，Continuous 无自然终点。已忽略。", this);
                 return CompletedAwaitable();
             }
@@ -428,7 +421,7 @@ namespace ZStudio.UniKit.UI {
             }
 
             m_IsOneShot = true; // 一次性序列，被禁用打断后不自动恢复
-            m_ForceOnce = true; // 强制 Once：即使 playMode 为 Loop 也会自然结束
+            m_ForceOnce = true; // 强制 Once：即使 PlayMode 为 Loop 也会自然结束
             var acs = new AwaitableCompletionSource();
             Awaitable result = acs.Awaitable;
             RegisterPendingOnce(acs, cancellationToken);
@@ -469,8 +462,8 @@ namespace ZStudio.UniKit.UI {
                 return false;
             }
 
-            if (viewport == null || m_SeqUnit == null) {
-                Debug.LogError("Marquee: viewport 或 content 未设置。", this);
+            if (Viewport == null || m_SeqUnit == null) {
+                Debug.LogError("Marquee: 未设置可视区域或内容样式模板。", this);
                 return false;
             }
 
@@ -500,7 +493,7 @@ namespace ZStudio.UniKit.UI {
         private void FinishRun(int runId, Action onComplete = null) => m_Playback.Finish(runId, onComplete);
 
         private float DeltaTime() {
-            return ignoreTimeScale ? Time.unscaledDeltaTime : Time.deltaTime;
+            return IgnoreTimeScale ? Time.unscaledDeltaTime : Time.deltaTime;
         }
 
         private void SetItemsInternal(List<MarqueeItemData> newItems) {
@@ -524,7 +517,7 @@ namespace ZStudio.UniKit.UI {
             }
 
             foreach (MarqueeItemData item in m_Items) {
-                m_Remaining.Add(item?.maxDisplayCount ?? 0);
+                m_Remaining.Add(item?.MaxDisplayCount ?? 0);
             }
         }
 
@@ -546,14 +539,14 @@ namespace ZStudio.UniKit.UI {
 
         private IEnumerator RunConfigured(int runId) {
             while (runId == RunId && m_Playback.IsRunning) {
-                yield return scrollMode == MarqueeScrollMode.Continuous
+                yield return ScrollMode == MarqueeScrollMode.Continuous
                     ? RunContinuous(runId) : RunSequential(runId);
             }
         }
 
         private IEnumerator RunSequential(int runId) {
             ReleaseContinuousUnits();
-            m_SeqUnit?.root.gameObject.SetActive(true);
+            m_SeqUnit?.Root.gameObject.SetActive(true);
             bool naturalEnd = false;
 
             while (runId == RunId) {
@@ -562,11 +555,11 @@ namespace ZStudio.UniKit.UI {
                     continue;
                 }
 
-                if (!m_IsOneShot && scrollMode != MarqueeScrollMode.Sequential) {
+                if (!m_IsOneShot && ScrollMode != MarqueeScrollMode.Sequential) {
                     yield break;
                 }
 
-                bool loop = !m_ForceOnce && playMode == MarqueePlayMode.Loop;
+                bool loop = !m_ForceOnce && PlayMode == MarqueePlayMode.Loop;
                 int next = MarqueeMath.GetNextPlayableIndex(m_Remaining, CurrentIndex, loop, out bool loopCompleted);
 
                 if (next < 0) {
@@ -589,7 +582,7 @@ namespace ZStudio.UniKit.UI {
                     m_Remaining[next]--;
                 }
 
-                Vector2 size = m_Content.Bind(m_SeqUnit, item, next, segmentSpacing, ignoreTimeScale);
+                Vector2 size = m_Content.Bind(m_SeqUnit, item, next, SegmentSpacing, IgnoreTimeScale);
 
                 if (size.x <= 0f && size.y <= 0f) {
                     m_Remaining[next] = 0; // 无有效内容，标记跳过
@@ -605,7 +598,7 @@ namespace ZStudio.UniKit.UI {
 
                 yield return MoveSequentialItem(size);
 
-                if (runId != RunId || (!m_IsOneShot && scrollMode != MarqueeScrollMode.Sequential)) {
+                if (runId != RunId || (!m_IsOneShot && ScrollMode != MarqueeScrollMode.Sequential)) {
                     yield break;
                 }
 
@@ -619,7 +612,7 @@ namespace ZStudio.UniKit.UI {
         }
 
         private IEnumerator RunOnce(int runId, MarqueeItemData item, Action onComplete) {
-            Vector2 size = m_Content.Bind(m_SeqUnit, item, 0, segmentSpacing, ignoreTimeScale);
+            Vector2 size = m_Content.Bind(m_SeqUnit, item, 0, SegmentSpacing, IgnoreTimeScale);
 
             if (size.x > 0f || size.y > 0f) {
                 yield return MoveSequentialItem(size);
@@ -632,27 +625,27 @@ namespace ZStudio.UniKit.UI {
             yield return EnsureViewportReady();
             var holdElapsed = 0f;
             var progress = 0f;
-            float tempSegmentSpacing = segmentSpacing;
+            float tempSegmentSpacing = SegmentSpacing;
             m_LayoutDirty = false;
 
             while (true) {
-                if (!m_IsOneShot && scrollMode != MarqueeScrollMode.Sequential) {
+                if (!m_IsOneShot && ScrollMode != MarqueeScrollMode.Sequential) {
                     yield break;
                 }
 
-                if (m_LayoutDirty || !Mathf.Approximately(tempSegmentSpacing, segmentSpacing)) {
+                if (m_LayoutDirty || !Mathf.Approximately(tempSegmentSpacing, SegmentSpacing)) {
                     m_LayoutDirty = false;
-                    contentSize = m_Content.Bind(m_SeqUnit, m_SeqUnit.item, m_SeqUnit.sourceIndex, segmentSpacing,
-                        ignoreTimeScale);
-                    tempSegmentSpacing = segmentSpacing;
+                    contentSize = m_Content.Bind(m_SeqUnit, m_SeqUnit.Item, m_SeqUnit.SourceIndex, SegmentSpacing,
+                        IgnoreTimeScale);
+                    tempSegmentSpacing = SegmentSpacing;
                 }
 
-                Vector2 viewportSize = viewport.rect.size;
-                bool fit = centerWhenFit && !MarqueeMath.IsOverflow(direction, viewportSize, contentSize);
-                MarqueeMath.ComputeScrollPositions(direction, viewportSize, contentSize, contentStartOffset,
+                Vector2 viewportSize = Viewport.rect.size;
+                bool fit = CenterWhenFit && !MarqueeMath.IsOverflow(Direction, viewportSize, contentSize);
+                MarqueeMath.ComputeScrollPositions(Direction, viewportSize, contentSize, ContentStartOffset,
                     out Vector2 start, out Vector2 end);
-                float holdDuration = fit ? centerDisplayDuration : delayBeforeScroll;
-                float duration = Vector2.Distance(start, end) / Mathf.Max(1f, scrollSpeed);
+                float holdDuration = fit ? CenterDisplayDuration : DelayBeforeScroll;
+                float duration = Vector2.Distance(start, end) / Mathf.Max(1f, ScrollSpeed);
 
                 if (!IsPaused) {
                     if (holdElapsed < Mathf.Max(0f, holdDuration)) {
@@ -664,12 +657,12 @@ namespace ZStudio.UniKit.UI {
                     }
                 }
 
-                float eased = scrollEase == MarqueeEase.Custom && customScrollCurve != null
-                    ? customScrollCurve.Evaluate(progress) : MarqueeMath.Evaluate(scrollEase, progress);
-                m_SeqUnit.root.anchoredPosition = fit ? Vector2.zero : Vector2.LerpUnclamped(start, end, eased);
+                float eased = ScrollEase == MarqueeEase.Custom && CustomScrollCurve != null
+                    ? CustomScrollCurve.Evaluate(progress) : MarqueeMath.Evaluate(ScrollEase, progress);
+                m_SeqUnit.Root.anchoredPosition = fit ? Vector2.zero : Vector2.LerpUnclamped(start, end, eased);
 
                 if (!fit && progress >= 1f) {
-                    m_SeqUnit.root.anchoredPosition = end;
+                    m_SeqUnit.Root.anchoredPosition = end;
                     yield break;
                 }
 
@@ -683,7 +676,7 @@ namespace ZStudio.UniKit.UI {
         // ----------------------------------------------------------------
 
         private IEnumerator RunContinuous(int runId) {
-            m_SeqUnit?.root.gameObject.SetActive(false);
+            m_SeqUnit?.Root.gameObject.SetActive(false);
             yield return EnsureViewportReady();
 
             if (!BuildRing()) {
@@ -691,18 +684,18 @@ namespace ZStudio.UniKit.UI {
                 yield break;
             }
 
-            MarqueeDirection marqueeDirection = direction;
-            float tempSpacing = itemSpacing;
-            float tempSegmentSpacing = segmentSpacing;
+            MarqueeDirection marqueeDirection = Direction;
+            float tempSpacing = ItemSpacing;
+            float tempSegmentSpacing = SegmentSpacing;
             m_LayoutDirty = false;
 
             while (runId == RunId) {
-                if (scrollMode != MarqueeScrollMode.Continuous) {
+                if (ScrollMode != MarqueeScrollMode.Continuous) {
                     yield break;
                 }
 
-                if (m_LayoutDirty || marqueeDirection != direction || !Mathf.Approximately(tempSpacing, itemSpacing)
-                    || !Mathf.Approximately(tempSegmentSpacing, segmentSpacing)) {
+                if (m_LayoutDirty || marqueeDirection != Direction || !Mathf.Approximately(tempSpacing, ItemSpacing)
+                    || !Mathf.Approximately(tempSegmentSpacing, SegmentSpacing)) {
                     m_LayoutDirty = false;
 
                     if (!BuildRing()) {
@@ -710,16 +703,16 @@ namespace ZStudio.UniKit.UI {
                         yield break;
                     }
 
-                    marqueeDirection = direction;
-                    tempSpacing = itemSpacing;
-                    tempSegmentSpacing = segmentSpacing;
+                    marqueeDirection = Direction;
+                    tempSpacing = ItemSpacing;
+                    tempSegmentSpacing = SegmentSpacing;
                 }
 
                 if (!IsPaused) {
-                    m_RingLayout.Advance(DeltaTime() * Mathf.Max(1f, scrollSpeed));
+                    m_RingLayout.Advance(DeltaTime() * Mathf.Max(1f, ScrollSpeed));
                 }
 
-                LayoutRing(MarqueeMath.AxisSize(direction, viewport.rect.size));
+                LayoutRing(MarqueeMath.AxisSize(Direction, Viewport.rect.size));
                 yield return null;
             }
         }
@@ -733,12 +726,12 @@ namespace ZStudio.UniKit.UI {
             for (var i = 0; i < m_Items.Count; i++) {
                 MarqueeItemData item = m_Items[i];
 
-                if (item == null || item.maxDisplayCount == 0) {
+                if (item == null || item.MaxDisplayCount == 0) {
                     continue;
                 }
 
-                Vector2 size = m_Content.Measure(item, segmentSpacing, ignoreTimeScale);
-                float axis = MarqueeMath.AxisSize(direction, size);
+                Vector2 size = m_Content.Measure(item, SegmentSpacing, IgnoreTimeScale);
+                float axis = MarqueeMath.AxisSize(Direction, size);
 
                 if (axis <= 0f) {
                     continue;
@@ -749,7 +742,7 @@ namespace ZStudio.UniKit.UI {
                 lengths.Add(axis);
             }
 
-            m_RingLayout.Reset(lengths, itemSpacing);
+            m_RingLayout.Reset(lengths, ItemSpacing);
             return lengths.Count > 0;
         }
 
@@ -759,35 +752,35 @@ namespace ZStudio.UniKit.UI {
             // 回收已经不在窗口中的 occurrence；相同数据可以在一屏中出现多次。
             for (int i = m_ActiveUnits.Count - 1; i >= 0; i--) {
                 var unit = m_ActiveUnits[i];
-                bool keep = m_Placements.Count > 0 && unit.occurrence >= m_Placements[0].occurrence
-                                                   && unit.occurrence <= m_Placements[^1].occurrence;
+                bool keep = m_Placements.Count > 0 && unit.Occurrence >= m_Placements[0].Occurrence
+                                                   && unit.Occurrence <= m_Placements[^1].Occurrence;
 
                 if (keep) {
                     continue;
                 }
 
-                m_VisibleUnits.Remove(unit.occurrence);
+                m_VisibleUnits.Remove(unit.Occurrence);
                 m_ActiveUnits.RemoveAt(i);
                 m_Content.ReleaseUnit(unit);
             }
 
-            float flow = MarqueeMath.FlowSign(direction);
-            bool horizontal = MarqueeMath.IsHorizontal(direction);
+            float flow = MarqueeMath.FlowSign(Direction);
+            bool horizontal = MarqueeMath.IsHorizontal(Direction);
 
             foreach (var placement in m_Placements) {
-                if (!m_VisibleUnits.TryGetValue(placement.occurrence, out var unit)) {
+                if (!m_VisibleUnits.TryGetValue(placement.Occurrence, out var unit)) {
                     unit = m_Content.AcquireUnit();
 
                     // 先登记所有权，再调用扩展代码；失败由播放会话统一清理。
-                    unit.occurrence = placement.occurrence;
+                    unit.Occurrence = placement.Occurrence;
                     m_ActiveUnits.Add(unit);
-                    m_VisibleUnits.Add(unit.occurrence, unit);
-                    m_Content.Bind(unit, m_Ring[placement.index], m_RingSource[placement.index],
-                        segmentSpacing, ignoreTimeScale);
+                    m_VisibleUnits.Add(unit.Occurrence, unit);
+                    m_Content.Bind(unit, m_Ring[placement.Index], m_RingSource[placement.Index],
+                        SegmentSpacing, IgnoreTimeScale);
                 }
 
-                float center = flow * placement.center;
-                unit.root.anchoredPosition = horizontal ? new Vector2(center, 0f) : new Vector2(0f, center);
+                float center = flow * placement.Center;
+                unit.Root.anchoredPosition = horizontal ? new Vector2(center, 0f) : new Vector2(0f, center);
             }
         }
 
@@ -809,8 +802,8 @@ namespace ZStudio.UniKit.UI {
 
             // 等待滚动方向对应的视口轴向尺寸完成布局（Left/Right 看宽、Up/Down 看高），
             // 避免首条在该轴尺寸尚为 0 时按未就绪尺寸计算滚动/居中布局。
-            while (viewport != null
-                   && MarqueeMath.AxisSize(direction, viewport.rect.size) <= 0f
+            while (Viewport != null
+                   && MarqueeMath.AxisSize(Direction, Viewport.rect.size) <= 0f
                    && frames < k_MaxFrames) {
                 frames++;
                 yield return null;

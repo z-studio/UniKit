@@ -46,63 +46,64 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
     [Serializable]
     public sealed class FontReplacementOptions {
         /// <summary>处理哪些对象：Hierarchy 所选物体，或下方 assets 中指定的场景/预制体/文件夹。</summary>
-        public FontReplacementScope scope = FontReplacementScope.ProjectAssetsIncludingSubfolders;
+        public FontReplacementScope Scope = FontReplacementScope.ProjectAssetsIncludingSubfolders;
 
         /// <summary>选择组件所用的字体类型：TMP_FontAsset 或 UnityEngine.Font。</summary>
-        public FontReplacementKind kind;
+        public FontReplacementKind Kind;
 
         /// <summary>范围内哪些组件需要替换；默认只匹配源字体，避免误改其他字体。</summary>
-        public FontReplacementFilter filter = FontReplacementFilter.ReplaceSourceFontOnly;
+        public FontReplacementFilter Filter = FontReplacementFilter.ReplaceSourceFontOnly;
 
         // 只有“只替换源字体”模式读取此项；切换到其他模式不必清空它。
-        public Object sourceFont;
+        public Object SourceFont;
 
-        public Object targetFont;
+        public Object TargetFont;
 
         // TMP 专用：空值表示使用目标字体默认材质，不表示保留原组件材质。
-        public Material targetMaterial;
+        public Material TargetMaterial;
 
         // 两个资产类型开关用于项目或指定资产扫描，不影响 Hierarchy 选中物体的遍历。
-        public bool includePrefabs = true;
-        public bool includeScenes = true;
+        public bool IncludePrefabs = true;
+        
+        public bool IncludeScenes = true;
 
         // 可混合场景、预制体和文件夹；文件夹递归查找场景/预制体，展开与去重由 Scanner 负责。
-        public List<Object> assets = new();
+        public List<Object> Assets = new();
 
         // 仅用于磁盘资产范围；按完整路径边界排除指定文件及文件夹内全部资产。
-        public List<Object> excludedAssets = new();
+        public List<Object> ExcludedAssets = new();
 
         /// <summary>校验与当前 Unity 选择无关的参数，返回首个错误；返回 null 表示通过。</summary>
         public string Validate() {
-            if (!Enum.IsDefined(typeof(FontReplacementScope), scope)) {
+            if (!Enum.IsDefined(typeof(FontReplacementScope), Scope)) {
                 return "请选择有效的替换范围。";
             }
 
-            var type = kind == FontReplacementKind.TextMeshPro ? typeof(TMP_FontAsset) : typeof(Font);
-            var fontDescription = kind == FontReplacementKind.TextMeshPro ? "TMP 字体资产（TMP_FontAsset）"
+            var type = Kind == FontReplacementKind.TextMeshPro ? typeof(TMP_FontAsset) : typeof(Font);
+            var fontDescription = Kind == FontReplacementKind.TextMeshPro ? "TMP 字体资产（TMP_FontAsset）"
                 : "Unity 字体文件（Font）";
 
-            if (filter == FontReplacementFilter.ReplaceSourceFontOnly &&
-                (sourceFont == null || !type.IsInstanceOfType(sourceFont))) {
+            if (Filter == FontReplacementFilter.ReplaceSourceFontOnly &&
+                (SourceFont == null || !type.IsInstanceOfType(SourceFont))) {
                 return $"请选择要被替换的{fontDescription}。";
             }
 
-            if (targetFont == null || !type.IsInstanceOfType(targetFont)) {
+            if (TargetFont == null || !type.IsInstanceOfType(TargetFont)) {
                 return $"请选择替换后的{fontDescription}。";
             }
 
-            if (!EditorUtility.IsPersistent(targetFont)) {
+            if (!EditorUtility.IsPersistent(TargetFont)) {
                 return "目标字体必须是已保存的字体资产，不能使用临时创建的对象。";
             }
 
-            if (filter == FontReplacementFilter.ReplaceSourceFontOnly && sourceFont == targetFont) {
+            if (Filter == FontReplacementFilter.ReplaceSourceFontOnly && SourceFont == TargetFont) {
                 return "源字体与目标字体相同，无需替换。";
             }
 
-            if (kind == FontReplacementKind.TextMeshPro) {
+            if (Kind == FontReplacementKind.TextMeshPro) {
                 // 字体与材质必须引用同一图集，否则字体虽换成功，渲染仍可能采样旧字形。
-                var font = (TMP_FontAsset)targetFont;
-                var material = targetMaterial != null ? targetMaterial : font.material;
+                var font = (TMP_FontAsset)TargetFont;
+                var material = TargetMaterial != null ? TargetMaterial : font.material;
 
                 if (material != null && !EditorUtility.IsPersistent(material)) {
                     return "目标材质必须是已保存的材质资产，不能使用临时材质实例。";
@@ -117,16 +118,16 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
                 }
             }
 
-            if (scope == FontReplacementScope.ProjectAssetsIncludingSubfolders &&
-                !includePrefabs && !includeScenes) {
+            if (Scope == FontReplacementScope.ProjectAssetsIncludingSubfolders &&
+                !IncludePrefabs && !IncludeScenes) {
                 return "请至少启用预制体（Prefab）或场景。";
             }
 
-            if (scope == FontReplacementScope.ProjectAssetsIncludingSubfolders) {
+            if (Scope == FontReplacementScope.ProjectAssetsIncludingSubfolders) {
                 var hasInput = false;
                 var hasEnabledInput = false;
 
-                foreach (var asset in assets) {
+                foreach (var asset in Assets) {
                     if (asset == null) {
                         continue;
                     }
@@ -140,9 +141,9 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
 
                     // 这里只检查直接添加的类型，不遍历文件夹，避免窗口每次重绘都重复搜索资产。
                     hasEnabledInput |= AssetDatabase.IsValidFolder(path)
-                                       || (includePrefabs && path.EndsWith(".prefab",
+                                       || (IncludePrefabs && path.EndsWith(".prefab",
                                            StringComparison.OrdinalIgnoreCase))
-                                       || (includeScenes
+                                       || (IncludeScenes
                                            && path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase));
                 }
 
@@ -154,7 +155,7 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
                     return "添加的资源类型已关闭，请勾选对应的场景/预制体类型，或调整资源列表。";
                 }
 
-                foreach (var asset in excludedAssets) {
+                foreach (var asset in ExcludedAssets) {
                     if (asset == null) {
                         continue;
                     }
@@ -180,7 +181,7 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
         }
 
         internal bool IsExcluded(string path) {
-            foreach (var asset in excludedAssets) {
+            foreach (var asset in ExcludedAssets) {
                 if (asset == null) {
                     continue;
                 }
@@ -198,13 +199,13 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
 
         /// <summary>扫描时的候选条件；应用前还需核对原字体、原材质和对象是否仍有效。</summary>
         internal bool Matches(Object font) {
-            if (font == targetFont) {
+            if (font == TargetFont) {
                 return false;
             }
 
-            return filter switch {
+            return Filter switch {
                 FontReplacementFilter.ReplaceAllFonts => true,
-                FontReplacementFilter.ReplaceSourceFontOnly => font == sourceFont,
+                FontReplacementFilter.ReplaceSourceFontOnly => font == SourceFont,
                 FontReplacementFilter.ReplaceUnassignedOrMissingFonts => font == null,
                 _ => false
             };

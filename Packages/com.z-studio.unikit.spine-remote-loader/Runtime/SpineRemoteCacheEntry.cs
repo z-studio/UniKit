@@ -8,11 +8,11 @@ namespace ZStudio.UniKit.Spine {
     /// 仅在主线程访问。
     /// </summary>
     public sealed class SpineRemoteCacheEntry {
-        public readonly string cacheKey;
-        public readonly TextAsset skeletonData;
-        public readonly TextAsset atlasText;
-        public readonly Texture2D[] textures;
-        public readonly bool premultiplyAlpha;
+        public readonly string CacheKey;
+        public readonly TextAsset SkeletonData;
+        public readonly TextAsset AtlasText;
+        public readonly Texture2D[] Textures;
+        public readonly bool PremultiplyAlpha;
 
         private bool m_Destroyed;
 
@@ -28,11 +28,11 @@ namespace ZStudio.UniKit.Spine {
             Texture2D[] textures,
             bool premultiplyAlpha
         ) {
-            this.cacheKey = cacheKey;
-            this.skeletonData = skeletonData;
-            this.atlasText = atlasText;
-            this.textures = textures;
-            this.premultiplyAlpha = premultiplyAlpha;
+            CacheKey = cacheKey;
+            SkeletonData = skeletonData;
+            AtlasText = atlasText;
+            Textures = textures;
+            PremultiplyAlpha = premultiplyAlpha;
         }
 
         internal void Retain() {
@@ -60,16 +60,16 @@ namespace ZStudio.UniKit.Spine {
 
             m_Destroyed = true;
 
-            if (skeletonData != null) {
-                Object.Destroy(skeletonData);
+            if (SkeletonData != null) {
+                Object.Destroy(SkeletonData);
             }
 
-            if (atlasText != null) {
-                Object.Destroy(atlasText);
+            if (AtlasText != null) {
+                Object.Destroy(AtlasText);
             }
 
-            if (textures != null) {
-                foreach (var texture in textures) {
+            if (Textures != null) {
+                foreach (var texture in Textures) {
                     if (texture != null) {
                         Object.Destroy(texture);
                     }

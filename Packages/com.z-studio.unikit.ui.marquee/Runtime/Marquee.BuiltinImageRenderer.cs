@@ -32,18 +32,18 @@ namespace ZStudio.UniKit.UI {
                     return Vector2.zero;
                 }
 
-                img.sprite = seg.sprite;
-                img.enabled = seg.sprite != null;
+                img.sprite = seg.Sprite;
+                img.enabled = seg.Sprite != null;
 
                 return Measure(segment);
             }
 
             public Vector2 Measure(MarqueeSegment segment) {
                 var seg = (MarqueeImageSegment)segment;
-                Vector2 size = seg.size;
+                Vector2 size = seg.Size;
 
-                if (seg.sprite != null) {
-                    Vector2 original = seg.sprite.rect.size;
+                if (seg.Sprite != null) {
+                    Vector2 original = seg.Sprite.rect.size;
 
                     if (size.x <= 0f) {
                         size.x = original.x;

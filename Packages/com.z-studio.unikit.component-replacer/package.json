@@ -12,5 +12,8 @@
     "component",
     "replace",
     "migration"
-  ]
+  ],
+  "dependencies": {
+    "com.unity.modules.jsonserialize": "1.0.0"
+  }
 }

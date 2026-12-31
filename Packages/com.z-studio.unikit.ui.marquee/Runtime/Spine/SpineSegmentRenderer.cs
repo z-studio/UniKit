@@ -32,17 +32,17 @@ namespace ZStudio.UniKit.UI.Spine {
             gate.Disarm();
             view.localScale = Vector3.one;
             sg.UnscaledTime = context.IgnoreTimeScale;
-            sg.enabled = seg.skeletonDataAsset != null;
+            sg.enabled = seg.SkeletonDataAsset != null;
             
-            if (seg.skeletonDataAsset == null) {
+            if (seg.SkeletonDataAsset == null) {
                 sg.AnimationState?.ClearTracks();
                 sg.skeletonDataAsset = null;
                 sg.Initialize(true);
                 return Vector2.zero;
             }
 
-            if (sg.skeletonDataAsset != seg.skeletonDataAsset || sg.Skeleton == null) {
-                sg.skeletonDataAsset = seg.skeletonDataAsset;
+            if (sg.skeletonDataAsset != seg.SkeletonDataAsset || sg.Skeleton == null) {
+                sg.skeletonDataAsset = seg.SkeletonDataAsset;
                 sg.Initialize(true);
             }
 
@@ -52,9 +52,9 @@ namespace ZStudio.UniKit.UI.Spine {
 
             sg.AnimationState.ClearTracks();
             
-            sg.Skeleton.SetSkin(string.IsNullOrEmpty(seg.skinName)
-                ? sg.Skeleton.Data.DefaultSkin : sg.Skeleton.Data.FindSkin(seg.skinName)
-                                                 ?? throw new System.ArgumentException($"Spine 皮肤不存在：{seg.skinName}"));
+            sg.Skeleton.SetSkin(string.IsNullOrEmpty(seg.SkinName)
+                ? sg.Skeleton.Data.DefaultSkin : sg.Skeleton.Data.FindSkin(seg.SkinName)
+                                                 ?? throw new System.ArgumentException($"Spine 皮肤不存在：{seg.SkinName}"));
             sg.Skeleton.SetToSetupPose();
             sg.timeScale = 0f;
 
@@ -74,7 +74,7 @@ namespace ZStudio.UniKit.UI.Spine {
                 boundsCenter = Vector2.Scale(new Vector2(0.5f, 0.5f) - child.pivot, boundsSize);
             }
 
-            Vector2 size = seg.size;
+            Vector2 size = seg.Size;
             
             if (size.x <= 0f) {
                 size.x = Mathf.Abs(boundsSize.x);
@@ -86,27 +86,27 @@ namespace ZStudio.UniKit.UI.Spine {
             
             child.pivot = new Vector2(0.5f, 0.5f);
             child.sizeDelta = size;
-            child.localScale = new Vector3(seg.scale, seg.scale, 1f);
-            child.anchoredPosition = -boundsCenter * seg.scale;
+            child.localScale = new Vector3(seg.Scale, seg.Scale, 1f);
+            child.anchoredPosition = -boundsCenter * seg.Scale;
 
             // 在绑定阶段验证，避免延迟门控在每帧 LateUpdate 中重复抛出同一异常。
-            if (!string.IsNullOrEmpty(seg.animationName) && sg.Skeleton.Data.FindAnimation(seg.animationName) == null) {
-                throw new System.ArgumentException($"Spine 动画不存在：{seg.animationName}");
+            if (!string.IsNullOrEmpty(seg.AnimationName) && sg.Skeleton.Data.FindAnimation(seg.AnimationName) == null) {
+                throw new System.ArgumentException($"Spine 动画不存在：{seg.AnimationName}");
             }
 
             if (!context.IsMeasuring) {
-                sg.timeScale = seg.timeScale;
+                sg.timeScale = seg.TimeScale;
                 
-                if (!string.IsNullOrEmpty(seg.animationName)) {
-                    if (seg.playWhenFullyVisible && context.Viewport != null) {
-                        gate.Arm(sg, context.Viewport, seg.animationName, seg.loop, seg.timeScale);
+                if (!string.IsNullOrEmpty(seg.AnimationName)) {
+                    if (seg.PlayWhenFullyVisible && context.Viewport != null) {
+                        gate.Arm(sg, context.Viewport, seg.AnimationName, seg.Loop, seg.TimeScale);
                     } else {
-                        sg.AnimationState.SetAnimation(0, seg.animationName, seg.loop);
+                        sg.AnimationState.SetAnimation(0, seg.AnimationName, seg.Loop);
                     }
                 }
             }
 
-            return size * Mathf.Abs(seg.scale);
+            return size * Mathf.Abs(seg.Scale);
         }
 
         public void SetTimeMode(RectTransform view, bool ignoreTimeScale) {

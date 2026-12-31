@@ -27,26 +27,26 @@ namespace ZStudio.UniKit.UI.Editor {
         private SerializedProperty m_IgnoreTimeScale;
 
         private void OnEnable() {
-            m_Viewport = serializedObject.FindProperty(nameof(Marquee.viewport));
-            m_ContentTemplate = serializedObject.FindProperty(nameof(Marquee.contentTemplate));
-            m_Items = serializedObject.FindProperty(nameof(Marquee.items));
+            m_Viewport = serializedObject.FindProperty(nameof(Marquee.Viewport));
+            m_ContentTemplate = serializedObject.FindProperty(nameof(Marquee.ContentTemplate));
+            m_Items = serializedObject.FindProperty(nameof(Marquee.Items));
 
-            m_ScrollMode = serializedObject.FindProperty(nameof(Marquee.scrollMode));
-            m_Direction = serializedObject.FindProperty(nameof(Marquee.direction));
-            m_PlayMode = serializedObject.FindProperty(nameof(Marquee.playMode));
+            m_ScrollMode = serializedObject.FindProperty(nameof(Marquee.ScrollMode));
+            m_Direction = serializedObject.FindProperty(nameof(Marquee.Direction));
+            m_PlayMode = serializedObject.FindProperty(nameof(Marquee.PlayMode));
 
-            m_ContentStartOffset = serializedObject.FindProperty(nameof(Marquee.contentStartOffset));
-            m_CenterWhenFit = serializedObject.FindProperty(nameof(Marquee.centerWhenFit));
-            m_CenterDisplayDuration = serializedObject.FindProperty(nameof(Marquee.centerDisplayDuration));
-            m_DelayBeforeScroll = serializedObject.FindProperty(nameof(Marquee.delayBeforeScroll));
-            m_ScrollSpeed = serializedObject.FindProperty(nameof(Marquee.scrollSpeed));
-            m_ItemSpacing = serializedObject.FindProperty(nameof(Marquee.itemSpacing));
-            m_SegmentSpacing = serializedObject.FindProperty(nameof(Marquee.segmentSpacing));
-            m_ScrollEase = serializedObject.FindProperty(nameof(Marquee.scrollEase));
-            m_CustomScrollCurve = serializedObject.FindProperty(nameof(Marquee.customScrollCurve));
+            m_ContentStartOffset = serializedObject.FindProperty(nameof(Marquee.ContentStartOffset));
+            m_CenterWhenFit = serializedObject.FindProperty(nameof(Marquee.CenterWhenFit));
+            m_CenterDisplayDuration = serializedObject.FindProperty(nameof(Marquee.CenterDisplayDuration));
+            m_DelayBeforeScroll = serializedObject.FindProperty(nameof(Marquee.DelayBeforeScroll));
+            m_ScrollSpeed = serializedObject.FindProperty(nameof(Marquee.ScrollSpeed));
+            m_ItemSpacing = serializedObject.FindProperty(nameof(Marquee.ItemSpacing));
+            m_SegmentSpacing = serializedObject.FindProperty(nameof(Marquee.SegmentSpacing));
+            m_ScrollEase = serializedObject.FindProperty(nameof(Marquee.ScrollEase));
+            m_CustomScrollCurve = serializedObject.FindProperty(nameof(Marquee.CustomScrollCurve));
 
-            m_PlayOnStart = serializedObject.FindProperty(nameof(Marquee.playOnStart));
-            m_IgnoreTimeScale = serializedObject.FindProperty(nameof(Marquee.ignoreTimeScale));
+            m_PlayOnStart = serializedObject.FindProperty(nameof(Marquee.PlayOnStart));
+            m_IgnoreTimeScale = serializedObject.FindProperty(nameof(Marquee.IgnoreTimeScale));
         }
 
         public override void OnInspectorGUI() {

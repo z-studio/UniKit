@@ -64,7 +64,7 @@ namespace ZStudio.UniKit.Spine {
 
         public SpineRemoteLoadResult LastResult { get; private set; }
         public bool IsLoading => m_PlayCancellation != null;
-        public bool IsPlaying => LastResult is { success: true, IsReleased: false };
+        public bool IsPlaying => LastResult is { Success: true, IsReleased: false };
 
         /// <summary>代码中切换资源后调用 Play() 即可。</summary>
         public string Url {
@@ -96,36 +96,36 @@ namespace ZStudio.UniKit.Spine {
 
             try {
                 var result = await loader.LoadAndPlayAsync(new SpineRemoteLoadOptions {
-                    url = m_Url,
-                    parent = m_Parent != null ? m_Parent : transform,
-                    animationName = m_AnimationName,
-                    loop = m_Loop,
-                    renderMode = m_RenderMode,
-                    format = m_Format,
-                    scale = m_Scale,
-                    spineShader = m_SpineShader,
-                    pmaMode = m_PmaMode,
-                    useMemoryCache = m_UseMemoryCache,
-                    pageImageUrls = m_PageImageUrls,
-                    progress = progress,
-                    cancellationToken = cancellation.Token
+                    Url = m_Url,
+                    Parent = m_Parent != null ? m_Parent : transform,
+                    AnimationName = m_AnimationName,
+                    Loop = m_Loop,
+                    RenderMode = m_RenderMode,
+                    Format = m_Format,
+                    Scale = m_Scale,
+                    SpineShader = m_SpineShader,
+                    PmaMode = m_PmaMode,
+                    UseMemoryCache = m_UseMemoryCache,
+                    PageImageUrls = m_PageImageUrls,
+                    Progress = progress,
+                    CancellationToken = cancellation.Token
                 });
 
                 // 旧请求比新请求更晚返回时，直接释放，不能覆盖当前实例。
                 if (cancellation.IsCancellationRequested || m_PlayCancellation != cancellation || this == null) {
                     result.Dispose();
-                    return SpineRemoteLoadResult.Canceled(result.cacheKey);
+                    return SpineRemoteLoadResult.Canceled(result.CacheKey);
                 }
 
                 LastResult = result;
 
-                if (!string.IsNullOrEmpty(result.cacheKey)) {
+                if (!string.IsNullOrEmpty(result.CacheKey)) {
                     m_CurrentLoader = loader;
-                    m_LastCacheKey = result.cacheKey;
+                    m_LastCacheKey = result.CacheKey;
                 }
 
-                if (!result.success && !result.canceled) {
-                    Debug.LogError($"[SpineRemotePlayer] {result.error}", this);
+                if (!result.Success && !result.IsCanceled) {
+                    Debug.LogError($"[SpineRemotePlayer] {result.Error}", this);
                 }
 
                 return result;

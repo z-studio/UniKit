@@ -24,8 +24,8 @@ namespace ZStudio.UniKit.Spine.Samples {
                 destroyCancellationToken
             );
 
-            if (!m_Result.success && !m_Result.canceled) {
-                Debug.LogError("Spine 加载失败：" + m_Result.error, this);
+            if (!m_Result.Success && !m_Result.IsCanceled) {
+                Debug.LogError("Spine 加载失败：" + m_Result.Error, this);
             }
         }
 
@@ -38,7 +38,7 @@ namespace ZStudio.UniKit.Spine.Samples {
             m_Result.Dispose();
 
             // 同时清理这一组下载缓存。
-            m_Loader.ReleaseCache(m_Result.cacheKey);
+            m_Loader.ReleaseCache(m_Result.CacheKey);
         }
     }
 }

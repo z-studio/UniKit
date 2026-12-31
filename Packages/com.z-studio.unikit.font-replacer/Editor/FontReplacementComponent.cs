@@ -39,18 +39,18 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
 
         /// <summary>判断是否已继承或通过其他操作达到目标状态；不只比较字体，避免遗漏材质不匹配。</summary>
         internal static bool IsTarget(Component component, FontReplacementOptions options) {
-            if (ReadFont(component) != options.targetFont) {
+            if (ReadFont(component) != options.TargetFont) {
                 return false;
             }
 
             if (component is TMP_Text text) {
-                var material = options.targetMaterial != null
-                    ? options.targetMaterial : ((TMP_FontAsset)options.targetFont).material;
+                var material = options.TargetMaterial != null
+                    ? options.TargetMaterial : ((TMP_FontAsset)options.TargetFont).material;
                 return text.fontSharedMaterial == material;
             }
 
             if (component is TextMesh mesh && mesh.GetComponent<Renderer>() != null) {
-                return ReadMaterial(mesh) == ((Font)options.targetFont).material;
+                return ReadMaterial(mesh) == ((Font)options.TargetFont).material;
             }
 
             return true;
@@ -65,15 +65,15 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
             switch (component) {
                 case TMP_Text text:
                     // 显式同步共享材质，避免沿用旧字体图集；其余字号、颜色和布局参数不主动修改。
-                    text.font = (TMP_FontAsset)options.targetFont;
-                    text.fontSharedMaterial = options.targetMaterial != null
-                        ? options.targetMaterial : text.font.material;
+                    text.font = (TMP_FontAsset)options.TargetFont;
+                    text.fontSharedMaterial = options.TargetMaterial != null
+                        ? options.TargetMaterial : text.font.material;
                     break;
                 case TMP_InputField input:
                     // fontAsset 的 setter 会连带修改 label/placeholder，破坏逐行勾选和 Undo。
                     // 此处仅更新输入框自身引用，文字组件由各自的预览行负责。
                     var serialized = new SerializedObject(input);
-                    serialized.FindProperty("m_GlobalFontAsset").objectReferenceValue = options.targetFont;
+                    serialized.FindProperty("m_GlobalFontAsset").objectReferenceValue = options.TargetFont;
 
                     if (undo) {
                         serialized.ApplyModifiedProperties();
@@ -83,10 +83,10 @@ namespace ZStudio.UniKit.FontReplacer.Editor {
 
                     break;
                 case Text text:
-                    text.font = (Font)options.targetFont;
+                    text.font = (Font)options.TargetFont;
                     break;
                 case TextMesh mesh:
-                    mesh.font = (Font)options.targetFont;
+                    mesh.font = (Font)options.TargetFont;
                     var renderer = mesh.GetComponent<Renderer>();
 
                     if (renderer != null) {

@@ -19,7 +19,7 @@ namespace ZStudio.UniKit.Spine {
 
         /// <summary>加入缓存并持有一份引用。已存在同键时忽略。</summary>
         public void Add(SpineRemoteCacheEntry entry) {
-            if (entry == null || !m_Entries.TryAdd(entry.cacheKey, entry)) {
+            if (entry == null || !m_Entries.TryAdd(entry.CacheKey, entry)) {
                 return;
             }
 

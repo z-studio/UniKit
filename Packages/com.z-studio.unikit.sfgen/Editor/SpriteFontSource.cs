@@ -23,7 +23,7 @@ namespace ZStudio.UniKit.SFGen.Editor {
         public bool IsGenerated { get; private set; }
 
         public static SpriteFontSource Load(SpriteFontSettings settings) =>
-            Load(settings.source, settings.atlas, settings.sourceSprites, settings.sourceAtlas, settings.order);
+            Load(settings.Source, settings.Atlas, settings.SourceSprites, settings.SourceAtlas, settings.Order);
 
         internal static SpriteFontSource Load(Texture2D texture) =>
             Load(SpriteFontSourceType.Texture, texture, null, null, SpriteFontOrder.Name);

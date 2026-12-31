@@ -16,20 +16,20 @@ namespace ZStudio.UniKit.Spine {
         }
 
         public async Awaitable<SpineRemoteRawData> FetchAsync(SpineRemoteLoadOptions options) {
-            options.progress?.Report(0f);
+            options.Progress?.Report(0f);
 
-            var token = options.cancellationToken;
-            var skeletonExtension = options.format == SpineSkeletonFormat.Binary ? "skel" : "json";
-            var baseDir = GetBaseDirectory(options.url);
+            var token = options.CancellationToken;
+            var skeletonExtension = options.Format == SpineSkeletonFormat.Binary ? "skel" : "json";
+            var baseDir = GetBaseDirectory(options.Url);
 
-            var skeletonBytes = await Download(WithExtension(options.url, skeletonExtension), options, token);
+            var skeletonBytes = await Download(WithExtension(options.Url, skeletonExtension), options, token);
 
-            options.progress?.Report(0.15f);
+            options.Progress?.Report(0.15f);
 
-            var atlasUrl = WithExtension(options.url, "atlas");
+            var atlasUrl = WithExtension(options.Url, "atlas");
             var atlasBytes = await Download(atlasUrl, options, token);
 
-            options.progress?.Report(0.3f);
+            options.Progress?.Report(0.3f);
 
             var atlasText = Encoding.UTF8.GetString(atlasBytes).TrimStart('\uFEFF');
             System.Collections.Generic.List<string> pageNames;
@@ -44,9 +44,9 @@ namespace ZStudio.UniKit.Spine {
             }
 
             var raw = new SpineRemoteRawData {
-                skeletonExtension = skeletonExtension,
-                skeletonBytes = skeletonBytes,
-                atlasText = atlasText
+                SkeletonExtension = skeletonExtension,
+                SkeletonBytes = skeletonBytes,
+                AtlasText = atlasText
             };
 
             for (var i = 0; i < pageNames.Count; i++) {
@@ -54,11 +54,11 @@ namespace ZStudio.UniKit.Spine {
                 var pageUrl = ResolvePageUrl(options, baseDir, pageName, i);
                 var pageBytes = await Download(pageUrl, options, token);
 
-                raw.pages.Add(new SpineRemoteRawData.SpineRemotePage(pageName.Substring(0, pageName.Length - 4), pageBytes));
-                options.progress?.Report(0.3f + 0.7f * (i + 1) / pageNames.Count);
+                raw.Pages.Add(new SpineRemoteRawData.SpineRemotePage(pageName.Substring(0, pageName.Length - 4), pageBytes));
+                options.Progress?.Report(0.3f + 0.7f * (i + 1) / pageNames.Count);
             }
 
-            options.progress?.Report(1f);
+            options.Progress?.Report(1f);
             return raw;
         }
 
@@ -66,9 +66,9 @@ namespace ZStudio.UniKit.Spine {
             return SpineRemoteDownloader.DownloadBytesAsync(
                 m_Downloader,
                 url,
-                options.timeoutSeconds,
-                options.retryCount,
-                options.retryIntervalSeconds,
+                options.TimeoutSeconds,
+                options.RetryCount,
+                options.RetryIntervalSeconds,
                 token
             );
         }
@@ -95,13 +95,13 @@ namespace ZStudio.UniKit.Spine {
 
         // 传入 pageImageUrls 时优先使用，否则使用 atlas 原样声明的文件名。
         internal static string ResolvePageUrl(SpineRemoteLoadOptions options, string baseDir, string pageName, int index) {
-            var custom = options.pageImageUrls;
+            var custom = options.PageImageUrls;
 
             if (custom != null && index < custom.Length && !string.IsNullOrWhiteSpace(custom[index])) {
                 return custom[index].Trim();
             }
 
-            return $"{baseDir}{pageName}{GetUrlSuffix(options.url)}";
+            return $"{baseDir}{pageName}{GetUrlSuffix(options.Url)}";
         }
     }
 }

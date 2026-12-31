@@ -13,15 +13,15 @@ namespace ZStudio.UniKit.ComponentReplacer.Editor {
     internal sealed class ComponentAssetBackup {
         [Serializable]
         private sealed class FileRecord {
-            public string path;
-            public string backup;
-            public string guid;
-            public string savedHash;
+            public string Path;
+            public string Backup;
+            public string Guid;
+            public string SavedHash;
         }
 
         [Serializable]
         private sealed class Journal {
-            public List<FileRecord> files = new();
+            public List<FileRecord> Files = new();
         }
 
         private const string k_DirectoryPath = "Library/UniKit/ComponentReplacer";
@@ -35,17 +35,17 @@ namespace ZStudio.UniKit.ComponentReplacer.Editor {
             Directory.CreateDirectory(directory);
 
             foreach (var path in paths) {
-                var backup = directory + "/" + m_Journal.files.Count + ".prefab";
+                var backup = directory + "/" + m_Journal.Files.Count + ".prefab";
                 File.Copy(ComponentReplacementPlan.FilePath(path), backup);
                 
-                m_Journal.files.Add(new FileRecord {
-                    path = path, backup = backup, guid = AssetDatabase.AssetPathToGUID(path)
+                m_Journal.Files.Add(new FileRecord {
+                    Path = path, Backup = backup, Guid = AssetDatabase.AssetPathToGUID(path)
                 });
             }
         }
 
         internal void Saved(string path) {
-            m_Journal.files.Single(record => record.path == path).savedHash = Hash(path);
+            m_Journal.Files.Single(record => record.Path == path).SavedHash = Hash(path);
             var temporary = k_LatestPath + ".tmp";
             File.WriteAllText(temporary, JsonUtility.ToJson(m_Journal, true));
 
@@ -57,7 +57,7 @@ namespace ZStudio.UniKit.ComponentReplacer.Editor {
         }
 
         internal void RevertFailedSave(string path) {
-            File.Copy(m_Journal.files.Single(record => record.path == path).backup,
+            File.Copy(m_Journal.Files.Single(record => record.Path == path).Backup,
                 ComponentReplacementPlan.FilePath(path), true);
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
         }
@@ -68,32 +68,32 @@ namespace ZStudio.UniKit.ComponentReplacer.Editor {
             }
 
             var journal = JsonUtility.FromJson<Journal>(File.ReadAllText(k_LatestPath));
-            var records = journal.files.Where(record => !string.IsNullOrEmpty(record.savedHash)).ToArray();
+            var records = journal.Files.Where(record => !string.IsNullOrEmpty(record.SavedHash)).ToArray();
 
             foreach (var record in records) {
-                var error = ComponentReplacementPlan.AssetError(record.path);
+                var error = ComponentReplacementPlan.AssetError(record.Path);
 
                 if (error != null) {
-                    throw new InvalidOperationException($"{record.path}：{error}");
+                    throw new InvalidOperationException($"{record.Path}：{error}");
                 }
 
-                if (!File.Exists(record.backup) || AssetDatabase.AssetPathToGUID(record.path) != record.guid) {
-                    throw new InvalidOperationException($"{record.path}：资产身份或备份已改变，无法还原。");
+                if (!File.Exists(record.Backup) || AssetDatabase.AssetPathToGUID(record.Path) != record.Guid) {
+                    throw new InvalidOperationException($"{record.Path}：资产身份或备份已改变，无法还原。");
                 }
 
-                if (Hash(record.path) != record.savedHash) {
+                if (Hash(record.Path) != record.SavedHash) {
                     throw new InvalidOperationException(
-                        $"{record.path}：替换后又有修改，未覆盖该文件。可从 Library/UniKit/ComponentReplacer 中手动取回备份。");
+                        $"{record.Path}：替换后又有修改，未覆盖该文件。可从 Library/UniKit/ComponentReplacer 中手动取回备份。");
                 }
             }
 
             // 先校验全部文件，再统一还原；I/O 失败时恢复已经写入的文件。
-            var current = records.ToDictionary(record => record.path,
-                record => File.ReadAllBytes(ComponentReplacementPlan.FilePath(record.path)));
+            var current = records.ToDictionary(record => record.Path,
+                record => File.ReadAllBytes(ComponentReplacementPlan.FilePath(record.Path)));
 
             try {
                 foreach (var record in records) {
-                    File.Copy(record.backup, ComponentReplacementPlan.FilePath(record.path), true);
+                    File.Copy(record.Backup, ComponentReplacementPlan.FilePath(record.Path), true);
                 }
 
                 AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);

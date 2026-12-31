@@ -33,7 +33,7 @@ namespace ZStudio.UniKit.UI {
                     return Vector2.zero;
                 }
 
-                string content = seg.text ?? "";
+                string content = seg.Text ?? "";
                 tmp.textWrappingMode = TextWrappingModes.NoWrap;
                 tmp.overflowMode = TextOverflowModes.Overflow;
                 tmp.text = content;

@@ -103,17 +103,17 @@ Editor 脚本可引用 `ZStudio.UniKit.FontReplacer.Editor`：
 using ZStudio.UniKit.FontReplacer.Editor;
 
 var options = new FontReplacementOptions {
-    scope = FontReplacementScope.ProjectAssetsIncludingSubfolders,
-    assets = { selectedSceneAsset }, // Project 中的 SceneAsset，也可添加 Prefab 或文件夹。
-    kind = FontReplacementKind.TextMeshPro,
-    filter = FontReplacementFilter.ReplaceSourceFontOnly,
-    sourceFont = oldTmpFont,
-    targetFont = newTmpFont
+    Scope = FontReplacementScope.ProjectAssetsIncludingSubfolders,
+    Assets = { selectedSceneAsset }, // Project 中的 SceneAsset，也可添加 Prefab 或文件夹。
+    Kind = FontReplacementKind.TextMeshPro,
+    Filter = FontReplacementFilter.ReplaceSourceFontOnly,
+    SourceFont = oldTmpFont,
+    TargetFont = newTmpFont
 };
 
 var preview = FontReplacementScanner.Scan(options);
 
-// 可检查 preview.entries，设置 entry.selected = false 以排除。
+// 可检查 preview.Entries，设置 entry.Selected = false 以排除。
 var result = FontReplacementApplier.Apply(preview);
 ```
 

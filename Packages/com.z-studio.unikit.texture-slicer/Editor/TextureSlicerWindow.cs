@@ -155,7 +155,7 @@ namespace ZStudio.UniKit.TextureSlicer.Editor {
 
                 // 仅在 Layout 切换按钮可见性，避免点击后立即增减 GUILayout 控件。
                 m_ShowRestoreSelection = !m_ReadDirty && !m_LayoutDirty && m_Tiles != null &&
-                                         m_Tiles.Any(tile => !tile.included && (!tile.empty || !m_Options.skipEmpty));
+                                         m_Tiles.Any(tile => !tile.Included && (!tile.Empty || !m_Options.SkipEmpty));
             }
 
             using (new EditorGUILayout.HorizontalScope()) {
@@ -176,7 +176,7 @@ namespace ZStudio.UniKit.TextureSlicer.Editor {
 
                 using (new EditorGUILayout.HorizontalScope()) {
                     using (new EditorGUI.DisabledScope(m_ReadDirty || m_LayoutDirty || m_Tiles == null ||
-                                                       !m_Tiles.Any(tile => tile.included)
+                                                       !m_Tiles.Any(tile => tile.Included)
                                                        || EditorApplication.isCompiling)) {
                         if (GUILayout.Button("选择目录并导出切片", GUILayout.Height(34))) {
                             Export();
@@ -209,23 +209,23 @@ namespace ZStudio.UniKit.TextureSlicer.Editor {
             GUILayout.Space(12);
             EditorGUILayout.LabelField("2  切割方案", EditorStyles.boldLabel);
             EditorGUI.BeginChangeCheck();
-            m_Options.mode = (TextureSliceMode)EditorGUILayout.Popup("切割方式", (int)m_Options.mode,
+            m_Options.Mode = (TextureSliceMode)EditorGUILayout.Popup("切割方式", (int)m_Options.Mode,
                 new[] { "按最大像素尺寸", "按行列数均分" });
 
-            if (m_Options.mode == TextureSliceMode.MaxSize) {
-                m_Options.tileSize = EditorGUILayout.Vector2IntField("最大宽高（像素）", m_Options.tileSize);
-                m_Options.overlap = EditorGUILayout.Vector2IntField("相邻重叠（X、Y）", m_Options.overlap);
+            if (m_Options.Mode == TextureSliceMode.MaxSize) {
+                m_Options.TileSize = EditorGUILayout.Vector2IntField("最大宽高（像素）", m_Options.TileSize);
+                m_Options.Overlap = EditorGUILayout.Vector2IntField("相邻重叠（X、Y）", m_Options.Overlap);
                 EditorGUILayout.LabelField("末尾切片保留实际尺寸，重叠区域不额外生成尾片。", EditorStyles.wordWrappedMiniLabel);
             } else {
-                m_Options.grid = EditorGUILayout.Vector2IntField("列数 X · 行数 Y", m_Options.grid);
+                m_Options.Grid = EditorGUILayout.Vector2IntField("列数 X · 行数 Y", m_Options.Grid);
                 EditorGUILayout.LabelField("完整覆盖图片，不能整除时各块最多相差 1 像素。", EditorStyles.wordWrappedMiniLabel);
             }
 
-            m_Options.trim = EditorGUILayout.Toggle("裁掉透明边缘", m_Options.trim);
-            m_Options.skipEmpty = EditorGUILayout.Toggle("跳过全透明切片", m_Options.skipEmpty);
+            m_Options.Trim = EditorGUILayout.Toggle("裁掉透明边缘", m_Options.Trim);
+            m_Options.SkipEmpty = EditorGUILayout.Toggle("跳过全透明切片", m_Options.SkipEmpty);
 
-            using (new EditorGUI.DisabledScope(!m_Options.trim && !m_Options.skipEmpty)) {
-                m_Options.alphaThreshold = EditorGUILayout.Slider("透明阈值", m_Options.alphaThreshold, 0, 1);
+            using (new EditorGUI.DisabledScope(!m_Options.Trim && !m_Options.SkipEmpty)) {
+                m_Options.AlphaThreshold = EditorGUILayout.Slider("透明阈值", m_Options.AlphaThreshold, 0, 1);
             }
 
             if (EditorGUI.EndChangeCheck()) {
@@ -273,7 +273,7 @@ namespace ZStudio.UniKit.TextureSlicer.Editor {
                     using (new EditorGUI.DisabledScope(m_ReadDirty || m_LayoutDirty)) {
                         if (GUILayout.Button("恢复选择", EditorStyles.toolbarButton)) {
                             foreach (var tile in m_Tiles) {
-                                tile.included = !tile.empty || !m_Options.skipEmpty;
+                                tile.Included = !tile.Empty || !m_Options.SkipEmpty;
                             }
 
                             Repaint();
@@ -309,7 +309,7 @@ namespace ZStudio.UniKit.TextureSlicer.Editor {
                     ? "参数已更改，停止调整后更新预览…"
                     : m_Tiles == null
                         ? "等待有效切割方案"
-                        : $"共 {m_Tiles.Count} 块 · 将导出 {m_Tiles.Count(tile => tile.included)} 块 · 点击切片可排除／恢复",
+                        : $"共 {m_Tiles.Count} 块 · 将导出 {m_Tiles.Count(tile => tile.Included)} 块 · 点击切片可排除／恢复",
                 EditorStyles.miniLabel);
             EditorGUILayout.LabelField("蓝框：原始切片　绿框：裁剪后区域　暗色：不导出", EditorStyles.miniLabel);
 
@@ -329,28 +329,28 @@ namespace ZStudio.UniKit.TextureSlicer.Editor {
 
             if (m_Tiles != null) {
                 foreach (var tile in m_Tiles) {
-                    var cell = PreviewRect(tile.cell, scale);
-                    Handles.DrawSolidRectangleWithOutline(cell, tile.included ? Color.clear : new Color(0, 0, 0, 0.65f),
+                    var cell = PreviewRect(tile.Cell, scale);
+                    Handles.DrawSolidRectangleWithOutline(cell, tile.Included ? Color.clear : new Color(0, 0, 0, 0.65f),
                         new Color(0.2f, 0.65f, 1));
 
-                    if (tile.included && tile.content != tile.cell) {
-                        Handles.DrawSolidRectangleWithOutline(PreviewRect(tile.content, scale), Color.clear,
+                    if (tile.Included && tile.Content != tile.Cell) {
+                        Handles.DrawSolidRectangleWithOutline(PreviewRect(tile.Content, scale), Color.clear,
                             Color.green);
                     }
 
                     if (cell.width > 65 && cell.height > 25) {
                         GUI.Label(new Rect(cell.x + 3, cell.y + 3, cell.width - 6, 20),
-                            $"{tile.row + 1},{tile.column + 1}", EditorStyles.whiteMiniLabel);
+                            $"{tile.Row + 1},{tile.Column + 1}", EditorStyles.whiteMiniLabel);
                     }
                 }
 
                 if (mouseInViewport && Event.current.type == EventType.MouseDown && Event.current.button == 0 &&
                     !m_ReadDirty && !m_LayoutDirty) {
                     var tile = m_Tiles.LastOrDefault(item =>
-                        PreviewRect(item.cell, scale).Contains(Event.current.mousePosition));
+                        PreviewRect(item.Cell, scale).Contains(Event.current.mousePosition));
 
-                    if (tile != null && (!tile.empty || !m_Options.skipEmpty)) {
-                        tile.included = !tile.included;
+                    if (tile != null && (!tile.Empty || !m_Options.SkipEmpty)) {
+                        tile.Included = !tile.Included;
                         Event.current.Use();
                         Repaint();
                     }
@@ -393,7 +393,7 @@ namespace ZStudio.UniKit.TextureSlicer.Editor {
                             throw new OperationCanceledException();
                         }
                     });
-                m_Result = $"已导出 {m_Tiles.Count(tile => tile.included)} 张切片：{m_LastOutput}";
+                m_Result = $"已导出 {m_Tiles.Count(tile => tile.Included)} 张切片：{m_LastOutput}";
                 EditorGUIUtility.PingObject(AssetDatabase.LoadMainAssetAtPath(m_LastOutput));
             } catch (OperationCanceledException) {
                 m_Result = "已取消导出，本次未完成的输出目录已清理。";

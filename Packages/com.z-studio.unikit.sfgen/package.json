@@ -15,7 +15,8 @@
   },
   "dependencies": {
     "com.unity.ugui": "2.0.0",
-    "com.unity.2d.sprite": "1.0.0"
+    "com.unity.2d.sprite": "1.0.0",
+    "com.unity.modules.imageconversion": "1.0.0"
   },
   "description": "Convert Sprite textures, individual sprites, or SpriteAtlases into color bitmap fonts usable by both UGUI Text and TextMeshPro. It supports automatic font-atlas composition, character selection from sprites, layout preview, saving generation presets, and font updates that preserve asset references — with no additional base font required and no need to enable texture read/write."
 }

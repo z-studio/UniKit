@@ -49,13 +49,13 @@ namespace ZStudio.UniKit.UI.Samples {
                 return;
             }
 
-            m_Card.onFlipComplete.AddListener(OnFlipComplete);
+            m_Card.OnFlipComplete.AddListener(OnFlipComplete);
             RefreshLabel();
         }
 
         private void OnDisable() {
             if (m_Card) {
-                m_Card.onFlipComplete.RemoveListener(OnFlipComplete);
+                m_Card.OnFlipComplete.RemoveListener(OnFlipComplete);
             }
 
             // 面板属于场景，禁用脚本只停止操作，不创建或销毁 UI。

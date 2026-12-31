@@ -112,6 +112,8 @@ carousel.SetPages(new[] {
 
 ## Spine 页面
 
+脚本使用 `BannerSpinePage` 时，添加 `using ZStudio.UniKit.UI.Spine;`，并在自定义程序集里引用 `ZStudio.UniKit.UI.BannerCarousel.Spine`。
+
 在每个 `SkeletonGraphic` 旁添加 `BannerSpinePage`：
 
 - Animation 留空时使用 SkeletonGraphic 的 Starting Animation。

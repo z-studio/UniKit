@@ -361,10 +361,10 @@ MonoBehaviour:
   m_Back: {fileID: 3988091479086590638}
   m_Front: {fileID: 5820108867960484004}
   m_Shadow: {fileID: 6860732947616776954}
-  onFlipComplete:
+  OnFlipComplete:
     m_PersistentCalls:
       m_Calls: []
-  onRecoveryComplete:
+  OnRecoveryComplete:
     m_PersistentCalls:
       m_Calls: []
 --- !u!1 &9121982057558424711

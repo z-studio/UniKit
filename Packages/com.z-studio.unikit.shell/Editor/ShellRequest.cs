@@ -98,7 +98,7 @@ namespace ZStudio.UniKit.Editor {
                 return false;
             });
 
-            if (settings.progressCancelable) {
+            if (settings.ProgressCancelable) {
                 Progress.RegisterCancelCallback(m_ProgressId, TryCancel);
             }
 
@@ -112,11 +112,11 @@ namespace ZStudio.UniKit.Editor {
         }
 
         private void UpdateProgressBar(string message, float progress) {
-            if (!m_Settings.withProgress) {
+            if (!m_Settings.WithProgress) {
                 return;
             }
 
-            if (m_Settings.progressCancelable) {
+            if (m_Settings.ProgressCancelable) {
                 // 可取消时使用模态进度条，点取消即触发 TryCancel。
                 if (EditorUtility.DisplayCancelableProgressBar(m_Command, message, progress)) {
                     TryCancel();
@@ -159,7 +159,7 @@ namespace ZStudio.UniKit.Editor {
 
                 var writer = m_Process.StandardInput;
                 var stream = writer.BaseStream;
-                var encoding = m_Settings.inputEncoding ?? new UTF8Encoding(false);
+                var encoding = m_Settings.InputEncoding ?? new UTF8Encoding(false);
                 var newline = writer.NewLine;
                 var previous = m_InputTail;
 
@@ -396,7 +396,7 @@ namespace ZStudio.UniKit.Editor {
         }
 
         private void ReportCallbackException(Exception error) {
-            if (!m_Settings.quiet) {
+            if (!m_Settings.Quiet) {
                 UnityEngine.Debug.LogException(error);
             }
         }
@@ -423,7 +423,7 @@ namespace ZStudio.UniKit.Editor {
                 ? ConsoleUtils.ConvertToUnityColor(log, ref m_ErrorColor)
                 : ConsoleUtils.ConvertToUnityColor(log, ref m_OutputColor);
 
-            if (m_Settings.quiet) {
+            if (m_Settings.Quiet) {
                 return;
             }
 
@@ -516,7 +516,7 @@ namespace ZStudio.UniKit.Editor {
                 error = new OperationCanceledException("Shell execution was canceled.");
             }
 
-            if (error == null && completion.exitCode != 0 && m_Settings.throwOnNonZeroExitCode) {
+            if (error == null && completion.exitCode != 0 && m_Settings.ThrowOnNonZeroExitCode) {
                 error = new InvalidOperationException(
                     $"Shell exited with code {completion.exitCode}: {m_Command}\n{m_Result.Error}");
             }
@@ -532,11 +532,11 @@ namespace ZStudio.UniKit.Editor {
             try {
                 Progress.Remove(m_ProgressId);
 
-                if (m_Settings.autoClearProgress && m_Settings.withProgress) {
+                if (m_Settings.AutoClearProgress && m_Settings.WithProgress) {
                     EditorUtility.ClearProgressBar();
                 }
 
-                if (!m_Settings.quiet && !completion.canceled
+                if (!m_Settings.Quiet && !completion.canceled
                                       && (completion.error != null || completion.exitCode != 0)) {
                     UnityEngine.Debug.LogError(
                         $"[ Shell Output ] {m_Command} exited with code {completion.exitCode}: {completion.error?.Message ?? m_Result.Error}");

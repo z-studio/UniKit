@@ -27,16 +27,16 @@ namespace ZStudio.UniKit.LuckyWheel.Editor {
         };
 
         private sealed class InspectorGroup {
-            public readonly string key;
-            public readonly string title;
-            public readonly bool defaultExpanded;
-            public readonly string[] propertyNames;
+            public readonly string Key;
+            public readonly string Title;
+            public readonly bool DefaultExpanded;
+            public readonly string[] PropertyNames;
 
             public InspectorGroup(string key, string title, bool defaultExpanded, params string[] propertyNames) {
-                this.key = key;
-                this.title = title;
-                this.defaultExpanded = defaultExpanded;
-                this.propertyNames = propertyNames;
+                Key = key;
+                Title = title;
+                DefaultExpanded = defaultExpanded;
+                PropertyNames = propertyNames;
             }
         }
 
@@ -84,14 +84,14 @@ namespace ZStudio.UniKit.LuckyWheel.Editor {
 
             foreach (var group in s_Groups) {
                 using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox)) {
-                    if (!DrawFoldout(group.key, group.title, group.defaultExpanded)) {
+                    if (!DrawFoldout(group.Key, group.Title, group.DefaultExpanded)) {
                         continue;
                     }
 
                     using (new EditorGUI.IndentLevelScope()) {
                         // 只锁定配置项，不锁定折叠标题，运行时仍可查看各组。
                         using (new EditorGUI.DisabledScope(Application.isPlaying && wheel.IsSpinning)) {
-                            foreach (var propertyName in group.propertyNames) {
+                            foreach (var propertyName in group.PropertyNames) {
                                 if (IsRhythmVisible(propertyName)) {
                                     var property = serializedObject.FindProperty(propertyName);
                                     DrawField(property);
@@ -99,12 +99,12 @@ namespace ZStudio.UniKit.LuckyWheel.Editor {
                             }
                         }
 
-                        if (group.key == "Calibration") {
+                        if (group.Key == "Calibration") {
                             serializedObject.ApplyModifiedProperties();
                             DrawCalibration(wheel);
                         }
 
-                        var hint = group.key switch {
+                        var hint = group.Key switch {
                             "Setup" => "奖格从 0 开始编号。配置奖励后，奖格数量由奖励列表决定。首次接入时，展开“对齐奖格与指针”。",
                             "Rewards" =>
                                 "从上到下对应顺时针排列的第 0、1、2……格，与转盘转动方向无关。表现对象可包含图片、Spine、特效或混合内容。组件不创建或排列美术。运行时可用 ConfigureRewards 配置。",

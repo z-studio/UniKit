@@ -16,27 +16,27 @@ namespace ZStudio.UniKit.Spine {
                 throw new InvalidOperationException("下载的 Spine 数据不完整，请检查骨骼、atlas 和图片文件。");
             }
 
-            var textures = new Texture2D[raw.pages.Count];
+            var textures = new Texture2D[raw.Pages.Count];
 
             var entry = new SpineRemoteCacheEntry(cacheKey,
-                new TextAsset(raw.skeletonBytes) { name = $"runtime.{raw.skeletonExtension}" },
-                new TextAsset(raw.atlasText) { name = "runtime.atlas" },
+                new TextAsset(raw.SkeletonBytes) { name = $"runtime.{raw.SkeletonExtension}" },
+                new TextAsset(raw.AtlasText) { name = "runtime.atlas" },
                 textures,
-                ResolvePremultiplyAlpha(options, raw.atlasText)) { sourceUrl = options.url };
+                ResolvePremultiplyAlpha(options, raw.AtlasText)) { sourceUrl = options.Url };
 
             try {
-                for (var i = 0; i < raw.pages.Count; i++) {
-                    var page = raw.pages[i];
+                for (var i = 0; i < raw.Pages.Count; i++) {
+                    var page = raw.Pages[i];
 
                     // 先保存引用，解码失败时也能回收这张纹理。
                     var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false, false);
                     textures[i] = texture;
 
-                    if (!texture.LoadImage(page.pngBytes)) {
-                        throw new InvalidOperationException($"图片无法解码：{page.name}.png，请确认服务器返回的是 PNG 文件。");
+                    if (!texture.LoadImage(page.PngBytes)) {
+                        throw new InvalidOperationException($"图片无法解码：{page.Name}.png，请确认服务器返回的是 PNG 文件。");
                     }
 
-                    texture.name = page.name;
+                    texture.name = page.Name;
                 }
 
                 return entry;
@@ -49,70 +49,70 @@ namespace ZStudio.UniKit.Spine {
         public static SpineRemoteLoadResult CreateInstance(SpineRemoteCacheEntry entry,
             SpineRemoteLoadOptions options,
             string cacheKey) {
-            var result = new SpineRemoteLoadResult { cacheKey = cacheKey, entry = entry };
+            var result = new SpineRemoteLoadResult { CacheKey = cacheKey, entry = entry };
             entry.Retain();
 
             try {
-                var isUI = options.renderMode == SpineRenderMode.Graphic;
+                var isUI = options.RenderMode == SpineRenderMode.Graphic;
 
                 // 每张图集页对应一份材质。直接传材质给 Spine，所有权清晰，失败时也便于清理。
-                var pageMaterials = new Material[entry.textures.Length];
-                result.materials = pageMaterials;
+                var pageMaterials = new Material[entry.Textures.Length];
+                result.Materials = pageMaterials;
 
                 for (var i = 0; i < pageMaterials.Length; i++) {
-                    pageMaterials[i] = CreateMaterial(options.spineShader, entry.premultiplyAlpha, isUI);
-                    pageMaterials[i].name = entry.textures[i].name;
-                    pageMaterials[i].mainTexture = entry.textures[i];
+                    pageMaterials[i] = CreateMaterial(options.SpineShader, entry.PremultiplyAlpha, isUI);
+                    pageMaterials[i].name = entry.Textures[i].name;
+                    pageMaterials[i].mainTexture = entry.Textures[i];
                 }
 
-                result.atlasAsset = SpineAtlasAsset.CreateRuntimeInstance(entry.atlasText, pageMaterials, false,
+                result.AtlasAsset = SpineAtlasAsset.CreateRuntimeInstance(entry.AtlasText, pageMaterials, false,
                     _ => new PageTextureLoader(pageMaterials));
 
-                if (result.atlasAsset.GetAtlas() == null) {
+                if (result.AtlasAsset.GetAtlas() == null) {
                     throw new InvalidOperationException("atlas 解析失败，请确认 atlas 和图片来自同一次 Spine 导出。");
                 }
 
                 // 与 Spine 原生默认值一致；SkeletonGraphic 还会乘 Canvas.referencePixelsPerUnit。
-                var scale = options.scale > 0f ? options.scale : 0.01f;
-                result.skeletonDataAsset = SkeletonDataAsset.CreateRuntimeInstance(
-                    entry.skeletonData, result.atlasAsset, false, scale);
+                var scale = options.Scale > 0f ? options.Scale : 0.01f;
+                result.SkeletonDataAsset = SkeletonDataAsset.CreateRuntimeInstance(
+                    entry.SkeletonData, result.AtlasAsset, false, scale);
 
-                var skeletonData = result.skeletonDataAsset.GetSkeletonData(true);
+                var skeletonData = result.SkeletonDataAsset.GetSkeletonData(true);
 
                 if (skeletonData == null) {
-                    throw new InvalidOperationException(DescribeSkeletonFailure(entry, result.atlasAsset.GetAtlas(),
+                    throw new InvalidOperationException(DescribeSkeletonFailure(entry, result.AtlasAsset.GetAtlas(),
                         scale));
                 }
 
-                result.gameObject = isUI
+                result.GameObject = isUI
                     ? new GameObject("Remote Spine", typeof(RectTransform))
                     : new GameObject("Remote Spine");
 
                 // 在挂到可能隐藏的父节点前添加，确保生命周期组件至少激活过一次。
-                result.gameObject.AddComponent<SpineRemoteInstance>().result = result;
-                result.gameObject.transform.SetParent(options.parent, false);
+                result.GameObject.AddComponent<SpineRemoteInstance>().result = result;
+                result.GameObject.transform.SetParent(options.Parent, false);
 
                 if (isUI) {
-                    var graphic = result.gameObject.AddComponent<SkeletonGraphic>();
-                    graphic.skeletonDataAsset = result.skeletonDataAsset;
+                    var graphic = result.GameObject.AddComponent<SkeletonGraphic>();
+                    graphic.skeletonDataAsset = result.SkeletonDataAsset;
                     graphic.material = pageMaterials[0];
                     graphic.raycastTarget = false;
                     graphic.allowMultipleCanvasRenderers = pageMaterials.Length > 1;
                     graphic.MeshGenerator.settings.pmaVertexColors = true;
                     graphic.MeshGenerator.settings.canvasGroupCompatible = true;
                     graphic.Initialize(false);
-                    result.skeletonComponent = graphic;
+                    result.SkeletonComponent = graphic;
                     Play(graphic.AnimationState, skeletonData, options);
                 } else {
-                    var animation = result.gameObject.AddComponent<SkeletonAnimation>();
-                    animation.skeletonDataAsset = result.skeletonDataAsset;
+                    var animation = result.GameObject.AddComponent<SkeletonAnimation>();
+                    animation.skeletonDataAsset = result.SkeletonDataAsset;
                     animation.pmaVertexColors = true;
                     animation.Initialize(false);
-                    result.skeletonComponent = animation;
+                    result.SkeletonComponent = animation;
                     Play(animation.AnimationState, skeletonData, options);
                 }
 
-                result.success = true;
+                result.Success = true;
                 return result;
             } catch (Exception e) {
                 result.Dispose();
@@ -125,7 +125,7 @@ namespace ZStudio.UniKit.Spine {
                 throw new InvalidOperationException("Spine 组件初始化失败，无法播放动画。");
             }
 
-            var name = options.animationName;
+            var name = options.AnimationName;
 
             if (string.IsNullOrWhiteSpace(name)) {
                 // 只有骨骼、没有动画时保留初始姿势，同样可以正常显示。
@@ -146,7 +146,7 @@ namespace ZStudio.UniKit.Spine {
                 throw new InvalidOperationException($"找不到动画“{name}”。可用动画：{string.Join(", ", available)}。留空可播放第一个动画。");
             }
 
-            state.SetAnimation(0, name, options.loop);
+            state.SetAnimation(0, name, options.Loop);
         }
 
         private static Material CreateMaterial(Shader customShader, bool premultiplyAlpha, bool isUI) {
@@ -187,7 +187,7 @@ namespace ZStudio.UniKit.Spine {
 
         // SkeletonDataAsset 会吞掉解析异常。只在失败后重新诊断，正常加载不会重复解析。
         private static string DescribeSkeletonFailure(SpineRemoteCacheEntry entry, Atlas atlas, float scale) {
-            var binary = entry.skeletonData.name.EndsWith(".skel", StringComparison.Ordinal);
+            var binary = entry.SkeletonData.name.EndsWith(".skel", StringComparison.Ordinal);
             string version = null;
             var reason = "Spine 未返回有效的骨骼数据。";
 
@@ -195,12 +195,12 @@ namespace ZStudio.UniKit.Spine {
                 var loader = new AtlasAttachmentLoader(atlas);
 
                 if (binary) {
-                    using var stream = new MemoryStream(entry.skeletonData.bytes);
+                    using var stream = new MemoryStream(entry.SkeletonData.bytes);
                     version = SkeletonBinary.GetVersionString(stream);
                     stream.Position = 0;
                     new SkeletonBinary(loader) { Scale = scale }.ReadSkeletonData(stream);
                 } else {
-                    var text = entry.skeletonData.text;
+                    var text = entry.SkeletonData.text;
                     var match = Regex.Match(text, "\"spine\"\\s*:\\s*\"([^\"]+)\"");
 
                     if (match.Success) {
@@ -219,7 +219,7 @@ namespace ZStudio.UniKit.Spine {
                 }
             }
 
-            var url = string.IsNullOrEmpty(entry.sourceUrl) ? entry.skeletonData.name
+            var url = string.IsNullOrEmpty(entry.sourceUrl) ? entry.SkeletonData.name
                 : SpineRemoteFetcher.WithExtension(entry.sourceUrl, binary ? "skel" : "json");
             return
                 $"骨骼解析失败：{url}\n格式：{(binary ? ".skel" : ".json")}；导出版本：{version ?? "未能读取"}；本库支持：Spine 4.2。\n原因：{reason}\n请确认骨骼、atlas 和图片来自同一次导出，且导出版本与项目内运行时一致。";
@@ -258,7 +258,7 @@ namespace ZStudio.UniKit.Spine {
         }
 
         private static bool ResolvePremultiplyAlpha(SpineRemoteLoadOptions options, string atlasText) {
-            return options.pmaMode switch {
+            return options.PmaMode switch {
                 SpinePmaMode.ForceOn => true,
                 SpinePmaMode.ForceOff => false,
                 _ => SpineAtlasPageParser.DetectPremultiplyAlpha(atlasText)

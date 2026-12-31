@@ -51,7 +51,7 @@ namespace ZStudio.UniKit.Spine {
             string animationName = null,
             CancellationToken cancellationToken = default) {
             return LoadAndPlayAsync(new SpineRemoteLoadOptions {
-                url = url, parent = parent, animationName = animationName, cancellationToken = cancellationToken
+                Url = url, Parent = parent, AnimationName = animationName, CancellationToken = cancellationToken
             });
         }
 
@@ -69,10 +69,10 @@ namespace ZStudio.UniKit.Spine {
             try {
                 // 本次调用也持有一份引用，确保下载完成到创建实例之间，资源不会被清理。
                 entry = await GetEntryAsync(options, cacheKey);
-                options.cancellationToken.ThrowIfCancellationRequested();
+                options.CancellationToken.ThrowIfCancellationRequested();
 
                 // 下载期间父节点可能已被销毁。
-                if (options.parent == null) {
+                if (options.Parent == null) {
                     return SpineRemoteLoadResult.Fail("父节点已被销毁，无法创建 Spine。", cacheKey);
                 }
 
@@ -96,7 +96,7 @@ namespace ZStudio.UniKit.Spine {
             }
 
             // 预热的目的就是保留缓存，即使原配置关闭了缓存也应写入。
-            options.useMemoryCache = true;
+            options.UseMemoryCache = true;
             SpineRemoteCacheEntry entry = null;
 
             try {
@@ -120,7 +120,7 @@ namespace ZStudio.UniKit.Spine {
                 return SpineRemoteLoadResult.Fail(error, cacheKey);
             }
 
-            if (options.cancellationToken.IsCancellationRequested) {
+            if (options.CancellationToken.IsCancellationRequested) {
                 return SpineRemoteLoadResult.Canceled(cacheKey);
             }
 
@@ -135,17 +135,17 @@ namespace ZStudio.UniKit.Spine {
         public static string GetCacheKey(SpineRemoteLoadOptions options) {
             options = options?.Snapshot();
 
-            if (options == null || string.IsNullOrWhiteSpace(options.url)) {
+            if (options == null || string.IsNullOrWhiteSpace(options.Url)) {
                 throw new ArgumentException("请填写 Spine 资源地址。", nameof(options));
             }
 
             // 用长度前缀区分字段，避免 URL 中的逗号或竖线造成键冲突。
             var key = new StringBuilder();
-            AppendKeyPart(key, options.url);
-            key.Append((int)options.format).Append('|').Append((int)options.pmaMode).Append('|');
+            AppendKeyPart(key, options.Url);
+            key.Append((int)options.Format).Append('|').Append((int)options.PmaMode).Append('|');
 
-            if (options.pageImageUrls != null) {
-                foreach (var url in options.pageImageUrls) {
+            if (options.PageImageUrls != null) {
+                foreach (var url in options.PageImageUrls) {
                     AppendKeyPart(key, url?.Trim());
                 }
             }
@@ -164,14 +164,14 @@ namespace ZStudio.UniKit.Spine {
         public void ReleaseAll() => m_Cache.Clear();
 
         private async Awaitable<SpineRemoteCacheEntry> GetEntryAsync(SpineRemoteLoadOptions options, string cacheKey) {
-            var token = options.cancellationToken;
+            var token = options.CancellationToken;
             token.ThrowIfCancellationRequested();
 
-            if (options.useMemoryCache && m_Cache.TryGet(cacheKey, out var cached)) {
+            if (options.UseMemoryCache && m_Cache.TryGet(cacheKey, out var cached)) {
                 cached.Retain();
 
                 try {
-                    options.progress?.Report(1f);
+                    options.Progress?.Report(1f);
                     token.ThrowIfCancellationRequested();
                     return cached;
                 } catch {
@@ -181,16 +181,16 @@ namespace ZStudio.UniKit.Spine {
             }
 
             if (!m_Downloads.TryGetValue(cacheKey, out var download)) {
-                download = new PendingDownload { users = 1 };
+                download = new PendingDownload { Users = 1 };
                 m_Downloads.Add(cacheKey, download);
-                download.task = DownloadEntryAsync(download, options, cacheKey);
+                download.Task = DownloadEntryAsync(download, options, cacheKey);
                 // 所有调用者都取消后，下载器仍可能报告异常。此处只观察异常，不接触 Unity 对象。
-                _ = download.task.ContinueWith(task => { _ = task.Exception; },
+                _ = download.Task.ContinueWith(task => { _ = task.Exception; },
                     CancellationToken.None,
                     TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
                     TaskScheduler.Default);
             } else {
-                download.users++;
+                download.Users++;
             }
 
             try {
@@ -198,38 +198,38 @@ namespace ZStudio.UniKit.Spine {
                 // 每个调用只取消自己的等待，最后一个等待者离开时才取消实际下载。
                 var lastProgress = -1f;
 
-                while (!download.task.IsCompleted) {
+                while (!download.Task.IsCompleted) {
                     token.ThrowIfCancellationRequested();
 
-                    if (download.progress != lastProgress) {
-                        lastProgress = download.progress;
-                        options.progress?.Report(lastProgress);
+                    if (download.Progress != lastProgress) {
+                        lastProgress = download.Progress;
+                        options.Progress?.Report(lastProgress);
                     }
 
                     await Awaitable.NextFrameAsync(token);
                 }
 
-                var entry = await download.task;
+                var entry = await download.Task;
                 token.ThrowIfCancellationRequested();
-                options.progress?.Report(1f);
+                options.Progress?.Report(1f);
                 token.ThrowIfCancellationRequested();
 
-                if (options.useMemoryCache) {
+                if (options.UseMemoryCache) {
                     m_Cache.Add(entry);
                 }
 
                 entry.Retain();
                 return entry;
             } finally {
-                download.users--;
+                download.Users--;
 
-                if (download.users == 0) {
+                if (download.Users == 0) {
                     m_Downloads.Remove(cacheKey);
 
-                    if (download.finished) {
+                    if (download.Finished) {
                         download.Dispose();
                     } else {
-                        download.cancellation.Cancel();
+                        download.Cancellation.Cancel();
                     }
                 }
             }
@@ -240,19 +240,19 @@ namespace ZStudio.UniKit.Spine {
             string cacheKey) {
             try {
                 var downloadOptions = options.Snapshot();
-                downloadOptions.cancellationToken = download.cancellation.Token;
-                downloadOptions.progress = download;
+                downloadOptions.CancellationToken = download.Cancellation.Token;
+                downloadOptions.Progress = download;
                 var raw = await m_Fetcher.FetchAsync(downloadOptions);
-                downloadOptions.cancellationToken.ThrowIfCancellationRequested();
-                download.entry = SpineAssetFactory.BuildEntry(raw, downloadOptions, cacheKey);
+                downloadOptions.CancellationToken.ThrowIfCancellationRequested();
+                download.Entry = SpineAssetFactory.BuildEntry(raw, downloadOptions, cacheKey);
                 
                 // 下载任务持有一份引用，等所有等待者取走结果后再释放。
-                download.entry.Retain();
-                return download.entry;
+                download.Entry.Retain();
+                return download.Entry;
             } finally {
-                download.finished = true;
+                download.Finished = true;
 
-                if (download.users == 0) {
+                if (download.Users == 0) {
                     download.Dispose();
                 }
             }
@@ -268,12 +268,12 @@ namespace ZStudio.UniKit.Spine {
                 return "加载配置不能为空。通常只需要设置 url 和 parent。";
             }
 
-            if (requireUrl && string.IsNullOrWhiteSpace(options.url)) {
+            if (requireUrl && string.IsNullOrWhiteSpace(options.Url)) {
                 return "请填写 Spine 资源地址，例如 https://example.com/spine/hero.skel。";
             }
 
             if (requireUrl) {
-                var path = SpineRemoteFetcher.WithoutUrlSuffix(options.url);
+                var path = SpineRemoteFetcher.WithoutUrlSuffix(options.Url);
 
                 if (path.EndsWith("/") || path.EndsWith(".atlas", StringComparison.OrdinalIgnoreCase)
                                        || path.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) {
@@ -281,21 +281,21 @@ namespace ZStudio.UniKit.Spine {
                 }
             }
 
-            if (requireParent && options.parent == null) {
+            if (requireParent && options.Parent == null) {
                 return "请指定父节点 parent。组件方式可直接使用挂载它的物体。";
             }
 
-            if (requireParent && options.renderMode == SpineRenderMode.Graphic
-                              && options.parent.GetComponentInParent<Canvas>(true) == null) {
+            if (requireParent && options.RenderMode == SpineRenderMode.Graphic
+                              && options.Parent.GetComponentInParent<Canvas>(true) == null) {
                 return "UI 模式需要放在 Canvas 下。请调整父节点，或将渲染模式设为自动/场景。";
             }
 
-            if (options.timeoutSeconds <= 0 || options.retryCount < 0 || options.retryIntervalSeconds < 0f
-                || float.IsNaN(options.retryIntervalSeconds) || float.IsInfinity(options.retryIntervalSeconds)) {
+            if (options.TimeoutSeconds <= 0 || options.RetryCount < 0 || options.RetryIntervalSeconds < 0f
+                || float.IsNaN(options.RetryIntervalSeconds) || float.IsInfinity(options.RetryIntervalSeconds)) {
                 return "超时秒数必须大于 0，重试次数和重试间隔不能小于 0。";
             }
 
-            if (options.scale < 0f || float.IsNaN(options.scale) || float.IsInfinity(options.scale)) {
+            if (options.Scale < 0f || float.IsNaN(options.Scale) || float.IsInfinity(options.Scale)) {
                 return "骨骼缩放必须是有限的非负数；填 0 使用 Spine 默认值 0.01。";
             }
 
@@ -304,18 +304,18 @@ namespace ZStudio.UniKit.Spine {
 
         // 只负责一次共享下载的状态。调用者不需要接触引用计数或下载任务。
         private sealed class PendingDownload : IProgress<float>, IDisposable {
-            public readonly CancellationTokenSource cancellation = new();
-            public Task<SpineRemoteCacheEntry> task;
-            public SpineRemoteCacheEntry entry;
-            public int users;
-            public float progress;
-            public bool finished;
+            public readonly CancellationTokenSource Cancellation = new();
+            public Task<SpineRemoteCacheEntry> Task;
+            public SpineRemoteCacheEntry Entry;
+            public int Users;
+            public float Progress;
+            public bool Finished;
 
-            public void Report(float value) => progress = value;
+            public void Report(float value) => Progress = value;
 
             public void Dispose() {
-                entry?.Release();
-                cancellation.Dispose();
+                Entry?.Release();
+                Cancellation.Dispose();
             }
         }
     }

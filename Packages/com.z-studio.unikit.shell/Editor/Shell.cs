@@ -32,42 +32,42 @@ namespace ZStudio.UniKit.Editor {
     /// </summary>
     public struct ShellSettings {
         /// <summary>工作目录。默认 "."（Unity 当前目录）。</summary>
-        public string workDirectory;
+        public string WorkDirectory;
 
         /// <summary>额外的环境变量，键值对形式；同名键会覆盖默认环境。</summary>
-        public Dictionary<string, string> environment;
+        public Dictionary<string, string> Environment;
 
         /// <summary>为 true 时关闭本库自动输出的日志。</summary>
-        public bool quiet;
+        public bool Quiet;
 
         /// <summary>stdout/stderr 的解码编码。为 null 时使用 UTF-8。</summary>
-        public Encoding outputEncoding;
+        public Encoding OutputEncoding;
 
         /// <summary>stdin 的写入编码。为 null 时使用不带 BOM 的 UTF-8。</summary>
-        public Encoding inputEncoding;
+        public Encoding InputEncoding;
 
         /// <summary>为 true 时，进程以非零退出码结束时抛出异常。</summary>
-        public bool throwOnNonZeroExitCode;
+        public bool ThrowOnNonZeroExitCode;
 
         /// <summary>执行期间显示 Unity 进度条。</summary>
-        public bool withProgress;
+        public bool WithProgress;
 
         /// <summary>进度条是否允许手动取消。</summary>
-        public bool progressCancelable;
+        public bool ProgressCancelable;
 
         /// <summary>Shell 结束后是否自动清除当前显示的进度条。</summary>
-        public bool autoClearProgress;
+        public bool AutoClearProgress;
 
         /// <summary>返回一组推荐的默认配置。</summary>
         public static ShellSettings Default =>
             new() {
-                workDirectory = ".",
-                environment = null,
-                quiet = false,
-                withProgress = false,
-                progressCancelable = true,
-                autoClearProgress = true,
-                throwOnNonZeroExitCode = true,
+                WorkDirectory = ".",
+                Environment = null,
+                Quiet = false,
+                WithProgress = false,
+                ProgressCancelable = true,
+                AutoClearProgress = true,
+                ThrowOnNonZeroExitCode = true,
             };
     }
 
@@ -311,24 +311,24 @@ namespace ZStudio.UniKit.Editor {
             }
 
             // 未指定工作目录时回退到 "."；指定的目录必须真实存在。
-            if (!string.IsNullOrEmpty(settings.workDirectory) && !Directory.Exists(settings.workDirectory)) {
-                throw new DirectoryNotFoundException($"Working directory does not exist: {settings.workDirectory}");
+            if (!string.IsNullOrEmpty(settings.WorkDirectory) && !Directory.Exists(settings.WorkDirectory)) {
+                throw new DirectoryNotFoundException($"Working directory does not exist: {settings.WorkDirectory}");
             }
 
             var start = new ProcessStartInfo(executable) {
                 CreateNoWindow = true,
                 UseShellExecute = false,
-                WorkingDirectory = settings.workDirectory ?? ".",
+                WorkingDirectory = settings.WorkDirectory ?? ".",
                 RedirectStandardInput = true,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 
                 // stdin 默认不带 BOM，且通过包装编码抑制进程启动时的自动 BOM。
-                StandardInputEncoding = new InputPipeEncoding(settings.inputEncoding ?? new UTF8Encoding(false)),
+                StandardInputEncoding = new InputPipeEncoding(settings.InputEncoding ?? new UTF8Encoding(false)),
                 
                 // stdout/stderr 默认使用 UTF-8。
-                StandardOutputEncoding = settings.outputEncoding ?? Encoding.UTF8,
-                StandardErrorEncoding = settings.outputEncoding ?? Encoding.UTF8,
+                StandardOutputEncoding = settings.OutputEncoding ?? Encoding.UTF8,
+                StandardErrorEncoding = settings.OutputEncoding ?? Encoding.UTF8,
             };
 
             foreach (var arg in args) {
@@ -340,7 +340,7 @@ namespace ZStudio.UniKit.Editor {
             }
 
             ApplyEnviron(start, DefaultEnvironment);
-            ApplyEnviron(start, settings.environment);
+            ApplyEnviron(start, settings.Environment);
 
             // Process.Start 可能在父进程的 PATH 而非子进程环境中搜索；
             // 这里先自行解析出真实路径，避免找不到可执行文件。
@@ -490,7 +490,7 @@ namespace ZStudio.UniKit.Editor {
                 var completion = new ShellCompletion { exitCode = -1 };
 
                 try {
-                    var encoding = settings.outputEncoding ?? Encoding.UTF8;
+                    var encoding = settings.OutputEncoding ?? Encoding.UTF8;
                     var stdout = ReadOutput(process.StandardOutput.BaseStream, encoding, request, LogEventType.InfoLog);
                     var stderr = ReadOutput(process.StandardError.BaseStream, encoding, request, LogEventType.ErrorLog);
                     var readers = Task.WhenAll(stdout, stderr);
