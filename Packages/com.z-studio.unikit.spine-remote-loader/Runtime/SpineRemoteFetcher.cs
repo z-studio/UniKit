@@ -3,7 +3,7 @@ using System.Text;
 using System.Threading;
 using UnityEngine;
 
-namespace ZStudio.Unikit.SpineRemoteLoader {
+namespace ZStudio.UniKit.Spine {
     /// <summary>
     /// 负责按约定的 URL 规则下载 Spine 原始字节（骨骼 / 图集 / 各图集页）并解析图集页名。
     /// 产物 <see cref="SpineRemoteRawData"/> 渲染无关。仅在主线程调用。

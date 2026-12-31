@@ -1,6 +1,6 @@
 {
     "name": "ZStudio.UniKit.Shell.Editor",
-    "rootNamespace": "ZStudio.UniKit.Shell",
+    "rootNamespace": "ZStudio.UniKit.Editor",
     "references": [],
     "includePlatforms": [
         "Editor"

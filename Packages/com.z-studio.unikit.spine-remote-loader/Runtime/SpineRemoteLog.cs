@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ZStudio.Unikit.SpineRemoteLoader {
+namespace ZStudio.UniKit.Spine {
     public enum SpineLogLevel {
         Verbose = 0,
         Info = 1,

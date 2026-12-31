@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ZStudio.UniKit.CameraScaler {
+namespace ZStudio.UniKit {
     /// <summary>
     /// Camera Scaler 的纯计算逻辑，不依赖 MonoBehaviour 生命周期。
     /// </summary>
@@ -18,7 +18,7 @@ namespace ZStudio.UniKit.CameraScaler {
 
         /// <summary>按适配模式计算正交相机的垂直半尺寸。</summary>
         public static float CalculateOrthographicSize(float referenceSize, float referenceAspect, float currentAspect,
-            ScaleMode mode, float matchWidthOrHeight, float zoom) {
+            CameraScaleMode mode, float matchWidthOrHeight, float zoom) {
             float safeReferenceAspect = GetSafeAspect(referenceAspect, DefaultReferenceWidth / DefaultReferenceHeight);
             float safeCurrentAspect = GetSafeAspect(currentAspect, safeReferenceAspect);
             float constantHeightSize = SanitizeOrthographicSize(referenceSize);
@@ -33,7 +33,7 @@ namespace ZStudio.UniKit.CameraScaler {
 
         /// <summary>按适配模式计算透视相机的垂直视野角。</summary>
         public static float CalculateFieldOfView(float referenceVerticalFov, float referenceAspect, float currentAspect,
-            ScaleMode mode, float matchWidthOrHeight, float zoom) {
+            CameraScaleMode mode, float matchWidthOrHeight, float zoom) {
             float safeReferenceAspect = GetSafeAspect(referenceAspect, DefaultReferenceWidth / DefaultReferenceHeight);
             float safeCurrentAspect = GetSafeAspect(currentAspect, safeReferenceAspect);
             float safeReferenceFov = SanitizeFieldOfView(referenceVerticalFov);
@@ -47,17 +47,17 @@ namespace ZStudio.UniKit.CameraScaler {
         }
 
         /// <summary>在宽度匹配值和高度匹配值之间按模式取值。</summary>
-        public static float SelectFitValue(float constantWidth, float constantHeight, ScaleMode mode,
+        public static float SelectFitValue(float constantWidth, float constantHeight, CameraScaleMode mode,
             float matchWidthOrHeight) {
             return mode switch {
-                ScaleMode.ConstantHeight => constantHeight,
-                ScaleMode.ConstantWidth => constantWidth,
-                ScaleMode.MatchWidthOrHeight => GeometricLerp(constantWidth, constantHeight,
+                CameraScaleMode.ConstantHeight => constantHeight,
+                CameraScaleMode.ConstantWidth => constantWidth,
+                CameraScaleMode.MatchWidthOrHeight => GeometricLerp(constantWidth, constantHeight,
                     SanitizeMatch(matchWidthOrHeight)),
                 
                 // 较大的垂直范围可容纳完整参考区域；较小的范围则通过裁切避免露出额外区域。
-                ScaleMode.Expand => Mathf.Max(constantWidth, constantHeight),
-                ScaleMode.Shrink => Mathf.Min(constantWidth, constantHeight),
+                CameraScaleMode.Expand => Mathf.Max(constantWidth, constantHeight),
+                CameraScaleMode.Shrink => Mathf.Min(constantWidth, constantHeight),
                 _ => constantWidth
             };
         }
@@ -153,12 +153,12 @@ namespace ZStudio.UniKit.CameraScaler {
                 : fallbackAspect;
         }
 
-        public static bool IsValidScaleMode(ScaleMode mode) {
-            return mode is >= ScaleMode.ConstantHeight and <= ScaleMode.Shrink;
+        public static bool IsValidScaleMode(CameraScaleMode mode) {
+            return mode is >= CameraScaleMode.ConstantHeight and <= CameraScaleMode.Shrink;
         }
 
-        public static bool IsValidApplyTiming(ApplyTiming timing) {
-            return timing is >= ApplyTiming.Update and <= ApplyTiming.OnPreCull;
+        public static bool IsValidApplyTiming(CameraApplyTiming timing) {
+            return timing is >= CameraApplyTiming.Update and <= CameraApplyTiming.OnPreCull;
         }
 
         public static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);

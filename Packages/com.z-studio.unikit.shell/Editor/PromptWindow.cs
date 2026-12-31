@@ -2,7 +2,7 @@ using System;
 using UnityEditor;
 using UnityEngine;
 
-namespace ZStudio.UniKit.Shell.Editor {
+namespace ZStudio.UniKit.Editor {
     /// <summary>独立的非模态输入窗口，供后台任务暂停时向 stdin 提交一行文本。</summary>
     internal class PromptWindow : EditorWindow {
         public Action<string> onSubmit;

@@ -1,6 +1,6 @@
 {
     "name": "ZStudio.UniKit.ComponentReplacer.Editor",
-    "rootNamespace": "ZStudio.UniKit.ComponentReplacer",
+    "rootNamespace": "ZStudio.UniKit.ComponentReplacer.Editor",
     "references": [],
     "includePlatforms": [
         "Editor"

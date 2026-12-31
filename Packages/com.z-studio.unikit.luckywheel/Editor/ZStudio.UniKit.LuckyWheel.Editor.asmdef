@@ -1,6 +1,6 @@
 {
     "name": "ZStudio.UniKit.LuckyWheel.Editor",
-    "rootNamespace": "ZStudio.UniKit.LuckyWheel",
+    "rootNamespace": "ZStudio.UniKit.LuckyWheel.Editor",
     "references": [
         "ZStudio.UniKit.LuckyWheel"
     ],

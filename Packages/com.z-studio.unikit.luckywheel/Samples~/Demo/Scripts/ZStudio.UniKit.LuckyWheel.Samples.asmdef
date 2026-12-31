@@ -1,6 +1,6 @@
 {
     "name": "ZStudio.UniKit.LuckyWheel.Samples",
-    "rootNamespace": "ZStudio.UniKit.LuckyWheel",
+    "rootNamespace": "ZStudio.UniKit.LuckyWheel.Samples",
     "references": [
         "ZStudio.UniKit.LuckyWheel"
     ],

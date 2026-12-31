@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using UnityEngine;
 
-namespace ZStudio.Unikit.SpineRemoteLoader {
+namespace ZStudio.UniKit.Spine {
     /// <summary>
     /// 在 <see cref="ISpineDownloader"/> 之上提供统一的重试逻辑。
     /// </summary>

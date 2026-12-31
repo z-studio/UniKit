@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ZStudio.Unikit.SpineRemoteLoader {
+namespace ZStudio.UniKit.Spine {
     public enum SpinePmaMode {
         /// <summary>根据 .atlas 中的 pma 字段自动判断</summary>
         [InspectorName("自动（读取 atlas）")]

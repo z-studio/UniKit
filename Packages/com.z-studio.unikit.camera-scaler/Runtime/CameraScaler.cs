@@ -1,7 +1,7 @@
 ﻿using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace ZStudio.UniKit.CameraScaler {
+namespace ZStudio.UniKit {
     /// <summary>
     /// 根据参考分辨率和当前相机宽高比，自动调整正交相机的 Size 或透视相机的垂直 FOV。
     /// </summary>
@@ -26,7 +26,7 @@ namespace ZStudio.UniKit.CameraScaler {
 
         [Tooltip("屏幕宽高比变化时采用的相机适配策略。")]
         [SerializeField]
-        private ScaleMode m_ScaleMode = ScaleMode.ConstantWidth;
+        private CameraScaleMode m_ScaleMode = CameraScaleMode.ConstantWidth;
 
         [Tooltip("宽度匹配和高度匹配之间的插值权重：0 为宽度，1 为高度。")]
         [Range(0f, 1f)]
@@ -49,7 +49,7 @@ namespace ZStudio.UniKit.CameraScaler {
 
         [Tooltip("将适配结果写入 Camera 的时机。与 Cinemachine 等系统冲突时，可改为 Late Update 或 On Pre Cull。")]
         [SerializeField]
-        private ApplyTiming m_ApplyTiming = ApplyTiming.Update;
+        private CameraApplyTiming m_ApplyTiming = CameraApplyTiming.Update;
 
         // 原始参数只用于恢复，与用户可调整的参考 Size/FOV 分开保存。
         // 快照随组件序列化，避免场景/Prefab 重载后把适配结果再次作为原始值。
@@ -76,7 +76,7 @@ namespace ZStudio.UniKit.CameraScaler {
 
         // 上次计算的输入；它们只决定是否重算，不代表 Camera 的实际值没有被外部修改。
         private float m_PreviousUpdateAspect;
-        private ScaleMode m_PreviousUpdateMode;
+        private CameraScaleMode m_PreviousUpdateMode;
         private float m_PreviousUpdateMatch;
         private Vector2 m_PreviousReferenceResolution;
         private float m_PreviousReferenceSize;
@@ -100,7 +100,7 @@ namespace ZStudio.UniKit.CameraScaler {
         }
 
         /// <summary>当前相机适配策略。</summary>
-        public ScaleMode ScaleMode {
+        public CameraScaleMode ScaleMode {
             get => m_ScaleMode;
             set {
                 if (!CameraScalerMath.IsValidScaleMode(value)) {
@@ -206,7 +206,7 @@ namespace ZStudio.UniKit.CameraScaler {
         }
 
         /// <summary>运行模式下每帧应用结果的时机；首次启用和公开属性赋值仍会立即刷新。</summary>
-        public ApplyTiming ApplyTiming {
+        public CameraApplyTiming ApplyTiming {
             get => m_ApplyTiming;
             set {
                 if (!CameraScalerMath.IsValidApplyTiming(value)) {
@@ -244,28 +244,28 @@ namespace ZStudio.UniKit.CameraScaler {
 
         /// <summary>仅在影响适配结果的输入发生变化时重新计算相机参数。</summary>
         private void Update() {
-            if (Application.IsPlaying(gameObject) && m_ApplyTiming == ApplyTiming.Update) {
+            if (Application.IsPlaying(gameObject) && m_ApplyTiming == CameraApplyTiming.Update) {
                 RefreshCamera(false);
             }
         }
 
         // LateUpdate 内仍受脚本执行顺序约束，不能仅靠回调名称保证最后写入。
         private void LateUpdate() {
-            if (Application.IsPlaying(gameObject) && m_ApplyTiming == ApplyTiming.LateUpdate) {
+            if (Application.IsPlaying(gameObject) && m_ApplyTiming == CameraApplyTiming.LateUpdate) {
                 RefreshCamera(false);
             }
         }
 
         /// <summary>Built-in 管线在剔除前应用结果，确保可见性判断使用适配后的投影。</summary>
         private void OnPreCull() {
-            if (Application.IsPlaying(gameObject) && m_ApplyTiming == ApplyTiming.OnPreCull) {
+            if (Application.IsPlaying(gameObject) && m_ApplyTiming == CameraApplyTiming.OnPreCull) {
                 RefreshCamera(false);
             }
         }
 
         /// <summary>SRP 对应的渲染前入口；事件覆盖所有相机，因此必须筛选当前组件的相机。</summary>
         private void OnBeginCameraRendering(ScriptableRenderContext context, Camera camera) {
-            if (camera == m_Camera && Application.IsPlaying(gameObject) && m_ApplyTiming == ApplyTiming.OnPreCull) {
+            if (camera == m_Camera && Application.IsPlaying(gameObject) && m_ApplyTiming == CameraApplyTiming.OnPreCull) {
                 RefreshCamera(false);
             }
         }
@@ -506,11 +506,11 @@ namespace ZStudio.UniKit.CameraScaler {
             m_CameraZoom = CameraScalerMath.SanitizeZoom(m_CameraZoom);
 
             if (!CameraScalerMath.IsValidScaleMode(m_ScaleMode)) {
-                m_ScaleMode = ScaleMode.ConstantWidth;
+                m_ScaleMode = CameraScaleMode.ConstantWidth;
             }
 
             if (!CameraScalerMath.IsValidApplyTiming(m_ApplyTiming)) {
-                m_ApplyTiming = ApplyTiming.Update;
+                m_ApplyTiming = CameraApplyTiming.Update;
             }
         }
 

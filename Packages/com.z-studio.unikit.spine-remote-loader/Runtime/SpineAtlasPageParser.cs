@@ -4,7 +4,7 @@ using System.IO;
 using Spine;
 using Spine.Unity;
 
-namespace ZStudio.Unikit.SpineRemoteLoader {
+namespace ZStudio.UniKit.Spine {
     /// <summary>使用 Spine 自己的 atlas 解析器读取页名，避免把带 .png 的区域名当成图片页。</summary>
     public static class SpineAtlasPageParser {
         /// <summary>返回不含扩展名的页名，保持原来的公开接口。</summary>

@@ -9,7 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEditor;
 
-namespace ZStudio.UniKit.Shell.Editor {
+namespace ZStudio.UniKit.Editor {
     /// <summary>
     /// 一次 Shell 执行的请求句柄。公开 API 与事件回调均在 Editor 主线程使用，可等待、可作协程。
     /// </summary>

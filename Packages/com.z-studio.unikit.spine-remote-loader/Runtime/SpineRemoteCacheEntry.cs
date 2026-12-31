@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ZStudio.Unikit.SpineRemoteLoader {
+namespace ZStudio.UniKit.Spine {
     /// <summary>
     /// 内存缓存条目：持有可在多个实例间共享的资源（骨骼/图集文本与纹理），并以引用计数管理生命周期。
     /// 缓存、下载任务、正在创建的调用、播放实例各持有一份引用，全部释放后销毁共享资源。

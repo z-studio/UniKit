@@ -1,6 +1,6 @@
 {
     "name": "ZStudio.UniKit.AutoNineSlicer.Editor",
-    "rootNamespace": "ZStudio.UniKit.AutoNineSlicer",
+    "rootNamespace": "ZStudio.UniKit.AutoNineSlicer.Editor",
     "references": [],
     "includePlatforms": [
         "Editor"

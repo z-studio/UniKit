@@ -5,7 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 
-namespace ZStudio.Unikit.SpineRemoteLoader {
+namespace ZStudio.UniKit.Spine {
     /// <summary>
     /// 入口：下载资源 → 复用内存缓存 → 创建并播放。
     /// 简单用法用 Shared；需要独立缓存或下载器时再 new。所有方法在 Unity 主线程调用。

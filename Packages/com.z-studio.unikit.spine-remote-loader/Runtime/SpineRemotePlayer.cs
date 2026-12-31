@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using UnityEngine;
 
-namespace ZStudio.Unikit.SpineRemoteLoader {
+namespace ZStudio.UniKit.Spine {
     /// <summary>
     /// 新手入口：挂到物体上，填写 URL，运行即可。重复播放会替换旧实例，销毁组件会自动停止。
     /// Canvas 下自动使用 UI 模式，其他位置自动使用场景模式。

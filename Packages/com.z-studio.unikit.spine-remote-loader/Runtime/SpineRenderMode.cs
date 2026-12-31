@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ZStudio.Unikit.SpineRemoteLoader {
+namespace ZStudio.UniKit.Spine {
     public enum SpineRenderMode {
         [InspectorName("自动（Canvas 下用 UI，否则用场景）")]
         Auto,

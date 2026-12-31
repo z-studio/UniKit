@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace ZStudio.Unikit.SpineRemoteLoader {
+namespace ZStudio.UniKit.Spine {
     /// <summary>
     /// 内存缓存：按 cacheKey 存储 <see cref="SpineRemoteCacheEntry"/>，并为每个被缓存的条目持有一份引用计数。
     /// 仅在主线程访问。

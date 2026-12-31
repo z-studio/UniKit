@@ -51,6 +51,8 @@ Camera Scaler 用于让 Unity 相机像 `CanvasScaler` 一样，根据参考分�
 
 ## 运行时 API
 
+脚本使用 `using ZStudio.UniKit;`。自定义程序集仍引用 `ZStudio.UniKit.CameraScaler`。升级时将枚举类型 `ScaleMode`、`ApplyTiming` 分别改为 `CameraScaleMode`、`CameraApplyTiming`，组件属性名不变。
+
 ```csharp
 using UnityEngine;
 using ZStudio.UniKit;
@@ -65,9 +67,9 @@ public sealed class CameraController : MonoBehaviour {
 
         // 运行时修改适配配置会立即刷新相机。
         m_Scaler.ReferenceResolution = new Vector2(1080f, 1920f);
-        m_Scaler.ScaleMode = ScaleMode.Expand;
+        m_Scaler.ScaleMode = CameraScaleMode.Expand;
         m_Scaler.MatchWidthOrHeight = 0.5f;
-        m_Scaler.ApplyTiming = ApplyTiming.OnPreCull;
+        m_Scaler.ApplyTiming = CameraApplyTiming.OnPreCull;
     }
 }
 ```
@@ -75,12 +77,12 @@ public sealed class CameraController : MonoBehaviour {
 可用成员：
 
 - `ReferenceResolution`：当前参考分辨率；宽高非法时会被修正为 `1`。
-- `ScaleMode`：当前适配模式，类型为 `ScaleMode`。
+- `ScaleMode`：当前适配模式，类型为 `CameraScaleMode`。
 - `MatchWidthOrHeight`：宽高匹配权重，自动限制在 `0～1`。
 - `ReferenceOrthographicSize`：参考分辨率下的正交垂直半尺寸。
 - `ReferenceFieldOfView`：参考分辨率下的透视垂直视野角。
 - `CameraZoom`：缩放倍率，必须是大于 `0` 的有限值；非法输入会被拒绝。可在 Inspector 中序列化。
-- `ApplyTiming`：将结果写入 Camera 的时机（`ApplyTiming.Update` / `LateUpdate` / `OnPreCull`）。
+- `ApplyTiming`：将结果写入 Camera 的时机，类型为 `CameraApplyTiming`（`Update`、`LateUpdate` 或 `OnPreCull`）。
 - `HorizontalSize`：参考分辨率下、未应用 Zoom 的正交水平半尺寸。
 - `HorizontalFov`：参考分辨率下、未应用 Zoom 的水平视野角。
 - `Refresh()`：修改 Camera 的宽高比或投影类型后，立即按已有参考值重新适配，无需等待下一次更新。组件禁用或对象未激活时不写入相机；调整设计视野请设置参考 Size/FOV 属性。

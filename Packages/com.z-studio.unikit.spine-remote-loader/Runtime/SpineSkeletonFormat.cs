@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ZStudio.Unikit.SpineRemoteLoader {
+namespace ZStudio.UniKit.Spine {
     public enum SpineSkeletonFormat {
         [InspectorName("二进制 .skel")]
         Binary,

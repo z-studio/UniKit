@@ -49,6 +49,8 @@ https://example.com/spine/hero/hero         默认使用二进制，也可在配
 
 ## 3. 写代码：加载、播放与释放的完整示例
 
+业务脚本使用 `using ZStudio.UniKit.Spine;`。自定义程序集仍引用 `ZStudio.Unikit.SpineRemoteLoader`，注意程序集名称中的 `Unikit` 保留原有大小写。
+
 1. **准备脚本**：UPM 安装时，在 Package Manager 导入「快速开始示例」；直接放在 Assets 下安装时，将 `Samples~/Demo` 复制到 `Assets/SpineRemoteDemo`。Unity 会忽略带 `~` 的目录，需要复制出来才能挂载脚本。
 2. **挂到空物体上**：添加 `SpineRemoteSample`。显示 UI 就把空物体放在 Canvas 下；显示场景动画就放在场景中，并确保相机能看到它。
 3. **填写地址**：在「资源 URL」填写自己的完整 `.skel` 或 `.json` 地址。「动画名」先留空，会播放第一个动画。
@@ -59,7 +61,7 @@ https://example.com/spine/hero/hero         默认使用二进制，也可在配
 ```csharp
 using UnityEngine;
 
-namespace ZStudio.SpineRemoteLoader.Samples {
+namespace ZStudio.UniKit.Spine.Samples {
     /// <summary>完整示例：填写 URL，运行后加载并播放，销毁时释放实例和下载缓存。</summary>
     public sealed class SpineRemoteSample : MonoBehaviour {
         [SerializeField, InspectorName("资源 URL"), Tooltip("填写你自己的完整 .skel 或 .json 地址。")]

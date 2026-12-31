@@ -1,7 +1,7 @@
 ﻿using UnityEditor;
 using UnityEngine;
 
-namespace ZStudio.UniKit.CameraScaler.Editor {
+namespace ZStudio.UniKit.Editor {
     /// <summary>绘制适配配置、当前模式说明及相机兼容性提示，实际适配由运行时组件负责。</summary>
     [CustomEditor(typeof(CameraScaler))]
     [CanEditMultipleObjects]
@@ -46,27 +46,27 @@ namespace ZStudio.UniKit.CameraScaler.Editor {
 
             // 多选且模式不一致时，不用第一个对象的模式决定所有对象的附加控件和说明。
             if (!m_ScaleMode.hasMultipleDifferentValues) {
-                var scaleMode = (ScaleMode)m_ScaleMode.intValue;
+                var scaleMode = (CameraScaleMode)m_ScaleMode.intValue;
 
                 switch (scaleMode) {
-                    case ScaleMode.ConstantHeight:
+                    case CameraScaleMode.ConstantHeight:
                         EditorGUILayout.HelpBox("保持相机的垂直可视范围；CameraZoom 仍然有效。", MessageType.Info);
                         break;
-                    case ScaleMode.ConstantWidth:
+                    case CameraScaleMode.ConstantWidth:
                         EditorGUILayout.HelpBox("保持相机的水平可视范围；竖屏游戏常用此模式。", MessageType.Info);
                         break;
 
-                    case ScaleMode.MatchWidthOrHeight: {
+                    case CameraScaleMode.MatchWidthOrHeight: {
                         Rect r = EditorGUILayout.GetControlRect(true, EditorGUIUtility.singleLineHeight + 12);
                         DualLabeledSlider(r, m_MatchWidthOrHeight, "Match", "Width", "Height");
                         EditorGUILayout.HelpBox("在固定宽度和固定高度之间按权重做对数插值，语义与 CanvasScaler 一致。", MessageType.Info);
                         break;
                     }
 
-                    case ScaleMode.Expand:
+                    case CameraScaleMode.Expand:
                         EditorGUILayout.HelpBox("保证参考区域全部可见，设备多出的空间显示额外内容。", MessageType.Info);
                         break;
-                    case ScaleMode.Shrink:
+                    case CameraScaleMode.Shrink:
                         EditorGUILayout.HelpBox("不显示参考区域之外的内容，必要时裁减参考区域。", MessageType.Info);
                         break;
                 }

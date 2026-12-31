@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace ZStudio.Unikit.SpineRemoteLoader {
+namespace ZStudio.UniKit.Spine {
     /// <summary>
     /// 下载得到的原始 Spine 资源字节，渲染无关，可在内存缓存中复用。
     /// </summary>

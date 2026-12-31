@@ -1,7 +1,7 @@
 using System.Threading;
 using UnityEngine;
 
-namespace ZStudio.Unikit.SpineRemoteLoader {
+namespace ZStudio.UniKit.Spine {
     /// <summary>
     /// 可插拔的下载后端抽象。库默认使用 <see cref="UnityWebRequestSpineDownloader"/>，
     /// 业务层可注入自定义实现（如基于 Best.HTTP 的下载器）。

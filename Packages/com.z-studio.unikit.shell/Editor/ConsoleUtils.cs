@@ -2,7 +2,7 @@ using System;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace ZStudio.UniKit.Shell.Editor {
+namespace ZStudio.UniKit.Editor {
     // 引用枚举成员，便于直接书写 Default、Red 等短名称。
     using static ConsoleUtils.ConsoleForeColor;
 

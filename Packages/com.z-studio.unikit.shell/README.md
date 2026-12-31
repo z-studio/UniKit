@@ -4,7 +4,7 @@
 
 ## 安装
 
-本仓库已将包放在 `Packages/com.z-studio.unikit.shell`。其他项目可以在 Package Manager 中选择 **Add package from disk**，选中本目录的 `package.json`。包名为 `com.z-studio.unikit.shell`，命名空间为 `ZStudio.UniKit.Editor`。
+本仓库已将包放在 `Packages/com.z-studio.unikit.shell`。其他项目可以在 Package Manager 中选择 **Add package from disk**，选中本目录的 `package.json`。包名为 `com.z-studio.unikit.shell`，命名空间为 `ZStudio.UniKit.Editor`。使用自定义程序集时，请在 Editor 程序集中引用 `ZStudio.UniKit.Shell.Editor`。
 
 ## 执行和等待
 

@@ -9,7 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEditor;
 
-namespace ZStudio.UniKit.Shell.Editor {
+namespace ZStudio.UniKit.Editor {
     /// <summary>
     /// 日志事件的类型。
     /// </summary>

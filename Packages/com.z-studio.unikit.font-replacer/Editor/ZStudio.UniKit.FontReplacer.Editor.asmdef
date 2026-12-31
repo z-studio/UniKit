@@ -1,6 +1,6 @@
 {
     "name": "ZStudio.UniKit.FontReplacer.Editor",
-    "rootNamespace": "ZStudio.UniKit.FontReplacer",
+    "rootNamespace": "ZStudio.UniKit.FontReplacer.Editor",
     "references": [
         "Unity.TextMeshPro",
         "UnityEngine.UI"

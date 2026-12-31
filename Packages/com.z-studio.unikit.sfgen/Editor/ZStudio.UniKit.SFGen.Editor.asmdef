@@ -1,6 +1,6 @@
 {
     "name": "ZStudio.UniKit.SFGen.Editor",
-    "rootNamespace": "ZStudio.UniKit.SFGen",
+    "rootNamespace": "ZStudio.UniKit.SFGen.Editor",
     "references": [
         "Unity.TextMeshPro",
         "Unity.2D.Sprite.Editor",

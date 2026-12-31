@@ -1,6 +1,6 @@
 {
     "name": "ZStudio.UniKit.TextureSlicer.Editor",
-    "rootNamespace": "ZStudio.UniKit.TextureSlicer",
+    "rootNamespace": "ZStudio.UniKit.TextureSlicer.Editor",
     "references": [],
     "includePlatforms": [
         "Editor"

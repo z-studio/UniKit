@@ -100,7 +100,7 @@ TMP 可能在加载或校验时自动补回默认字体，这类对象会按补�
 Editor 脚本可引用 `ZStudio.UniKit.FontReplacer.Editor`：
 
 ```csharp
-using ZStudio.UniKit.Editor;
+using ZStudio.UniKit.FontReplacer.Editor;
 
 var options = new FontReplacementOptions {
     scope = FontReplacementScope.ProjectAssetsIncludingSubfolders,

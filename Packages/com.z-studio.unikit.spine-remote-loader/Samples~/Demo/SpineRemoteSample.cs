@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ZStudio.Unikit.SpineRemoteLoader.Samples {
+namespace ZStudio.UniKit.Spine.Samples {
     /// <summary>完整示例：填写 URL，运行后加载并播放，销毁时释放实例和下载缓存。</summary>
     public sealed class SpineRemoteSample : MonoBehaviour {
         [SerializeField, InspectorName("资源 URL"), Tooltip("填写你自己的完整 .skel 或 .json 地址。")]

@@ -6,7 +6,7 @@ using Spine;
 using Spine.Unity;
 using UnityEngine;
 
-namespace ZStudio.Unikit.SpineRemoteLoader {
+namespace ZStudio.UniKit.Spine {
     /// <summary>把下载好的字节转为共享资源，再创建每个播放物体独有的 Spine 组件和材质。</summary>
     internal static class SpineAssetFactory {
         public static SpineRemoteCacheEntry BuildEntry(SpineRemoteRawData raw,
@@ -120,7 +120,7 @@ namespace ZStudio.Unikit.SpineRemoteLoader {
             }
         }
 
-        private static void Play(Spine.AnimationState state, SkeletonData data, SpineRemoteLoadOptions options) {
+        private static void Play(global::Spine.AnimationState state, SkeletonData data, SpineRemoteLoadOptions options) {
             if (state == null) {
                 throw new InvalidOperationException("Spine 组件初始化失败，无法播放动画。");
             }

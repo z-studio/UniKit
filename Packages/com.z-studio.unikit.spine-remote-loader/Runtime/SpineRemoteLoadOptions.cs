@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using UnityEngine;
 
-namespace ZStudio.Unikit.SpineRemoteLoader {
+namespace ZStudio.UniKit.Spine {
     public sealed class SpineRemoteLoadOptions {
         // 常用配置：通常只需要填写 url 和 parent。
         

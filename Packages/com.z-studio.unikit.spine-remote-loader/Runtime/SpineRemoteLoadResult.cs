@@ -2,7 +2,7 @@ using System;
 using Spine.Unity;
 using UnityEngine;
 
-namespace ZStudio.Unikit.SpineRemoteLoader {
+namespace ZStudio.UniKit.Spine {
     /// <summary>加载结果。调用 Dispose() 可停止播放并释放实例；重复调用是安全的。</summary>
     public sealed class SpineRemoteLoadResult : IDisposable {
         public bool success;

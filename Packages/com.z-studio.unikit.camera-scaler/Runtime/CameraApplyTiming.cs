@@ -1,6 +1,6 @@
-namespace ZStudio.UniKit.CameraScaler {
+namespace ZStudio.UniKit {
     /// <summary>运行模式下每帧应用结果的时机；编辑模式自动刷新，不受此选项限制。</summary>
-    public enum ApplyTiming {
+    public enum CameraApplyTiming {
         /// <summary>在 Update 中写入。所有模式均在 OnEnable 首次适配，Start 可读取首次结果。</summary>
         Update,
 
