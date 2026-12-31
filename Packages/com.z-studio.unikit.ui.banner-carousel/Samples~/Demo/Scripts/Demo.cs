@@ -28,6 +28,16 @@ namespace ZStudio.UniKit.UI.BannerCarousel.Samples {
         [SerializeField]
         private GameObject m_EditModePreview;
 
+        [Header("多视口演示")]
+        [SerializeField]
+        private RectTransform m_TextViewport;
+
+        [SerializeField]
+        private RectTransform m_ImageViewport;
+
+        [SerializeField]
+        private RectTransform[] m_PortraitCaptions;
+
         [Header("实时反馈")]
         [SerializeField]
         private TextMeshProUGUI m_PageLabel;
@@ -65,6 +75,7 @@ namespace ZStudio.UniKit.UI.BannerCarousel.Samples {
         // 只展示最近三条事件；页面名称列表与当前内容集合的索引保持一致。
         private readonly Queue<string> m_Events = new();
         private readonly List<string> m_PageNames = new();
+        private const int MultiViewportSet = 7;
         private int m_ContentSet;
         private bool m_PerPageDuration;
         private float m_OriginalTimeScale;
@@ -116,6 +127,21 @@ namespace ZStudio.UniKit.UI.BannerCarousel.Samples {
 
         /// <summary>按内容下拉框的选项重建示例页面，并从第一页开始展示。</summary>
         public void SetContent(int value) {
+            bool split = value == MultiViewportSet;
+            
+            if (split != (m_ContentSet == MultiViewportSet)) {
+                // SetViewports 会重建当前数据，先清空旧页，避免旧内容在新布局中被再次选中。
+                m_Carousel.SetPages(null);
+                m_TextViewport.gameObject.SetActive(split);
+                m_ImageViewport.gameObject.SetActive(split);
+                
+                if (split) {
+                    m_Carousel.SetViewports(m_TextViewport, m_ImageViewport);
+                } else {
+                    m_Carousel.SetViewports((RectTransform)m_Carousel.transform);
+                }
+            }
+
             m_ContentSet = value;
             ApplyContent();
         }
@@ -233,7 +259,21 @@ namespace ZStudio.UniKit.UI.BannerCarousel.Samples {
                 case 5:
                     AddImage(pages, 0);
                     break;
-                // 选项 6 不添加任何页面，专门演示空数据源。
+                case 6:
+                    break;
+                case MultiViewportSet:
+                    // 同一索引的文案和图片组成一页，左右栏共用翻页进度及停留时间。
+                    for (int i = 0; i < m_PortraitCaptions.Length; i++) {
+                        pages.Add(new BannerPage {
+                            Prefab = m_PortraitCaptions[i],
+                            AdditionalContents = new[] { new BannerPageContent { Sprite = m_Images[i] } },
+                            Duration = m_PerPageDuration ? 3f + i : 0f
+                        });
+                        
+                        m_PageNames.Add($"MULTI-VIEWPORT / PORTRAIT {i + 1}");
+                    }
+
+                    break;
             }
 
             m_Carousel.SetPages(pages);

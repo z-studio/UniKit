@@ -22,7 +22,7 @@ UGUI 轮播组件，支持 Sprite、Spine 和图片＋动画＋文字＋按钮�
 
 | 控件 | 可体验的内容 |
 | --- | --- |
-| Content | 全部混排、纯图片、Spine、混合页面、双页循环、单页、空列表 |
+| Content | 全部混排、纯图片、Spine、混合页面、双页循环、单页、空列表、多视口 |
 | Playback | Loop / PingPong / Once |
 | Transition | Slide / CrossFade / Instant |
 | Direction | 四个滑动方向 |
@@ -33,6 +33,8 @@ UGUI 轮播组件，支持 Sprite、Spine 和图片＋动画＋文字＋按钮�
 | Unscaled time / Time scale = 0 | 冻结游戏时间，比较轮播的时间模式 |
 | Per-page dwell | 图片使用全局时长，Spine 5 秒，混合页 4 秒 |
 | Switch indicator accent | 切换指示器强调色 |
+
+**体验多视口**：运行 `Demo.unity`，在右侧 **Playground → Content** 选择 **Multi-viewport**。左侧 44% 显示说明，右侧 56% 显示对应头像，共三页。可以从任一栏开始拖拽、反向滑动，或点击 **Resize** 观察两栏如何按各自的宽度同步翻页。切换其他 Content 选项即可恢复单视口。场景中的 `Text Viewport` 和 `Image Viewport` 默认停用，三张文案模板保存在 `Text Viewport` 下。
 
 建议试一下：**Two-page loop + Loop** 检查首尾衔接；**Once + Restart** 检查结束事件；**Time scale = 0** 后切换 Unscaled time；在混合页拖动很短的距离观察回弹。
 
@@ -56,6 +58,42 @@ IntroPage (RectTransform)
 ```
 
 图片页支持 Preserve Aspect。示例 `SpinePage.prefab` 和 `MixedPage.prefab` 展示了真实的复合内容组织方式；`BarIndicator.prefab` 展示自定义指示器。
+
+## 多视口同步轮播
+
+例如左侧显示规则文字，右侧显示对应的游戏演示。只挂一个 `BannerCarousel`，两个视口各自裁切，背景、分隔线和指示器保持固定。
+
+```text
+Carousel (BannerCarousel)
+├── Background
+├── RulesViewport        ← Content
+├── PreviewViewport      ← Additional Viewports[0]
+├── Divider
+└── Indicators (BannerCarouselIndicators)
+```
+
+1. 在场景或 Prefab 中排好两个互不重叠的 RectTransform，允许宽高不同。将左栏拖到 **Content**，右栏拖到 **Additional Viewports** 的第 0 项，打开 **Clip Content**。固定装饰关闭 Raycast Target。
+2. 每个 **Pages** 元素填写左栏的 Sprite 或 Prefab，在同页的 **Additional Contents** 第 0 项填写右栏的 Sprite 或 Prefab。更多视口按相同顺序追加。未配置的栏保留空白，只有所有有效视口都没有内容的页才会被过滤。
+3. 选择 **Loop / Slide / Right To Left**。在任一栏拖动时，按起始栏的尺寸计算进度。例如右栏宽 400，左栏宽 200，在右栏向左拖 100，左栏同步左移 50。翻页、回弹、页码和指示器共用一套状态。
+4. 每页只设置一次 Duration。自动时长取各栏有效动画剩余时间的最大值；各栏分别收到页面生命周期通知，轮播只发送一次选中事件。
+
+也可以在代码中配置。已在 Inspector 绑定视口时，直接调用 `SetPages` 即可。
+
+```csharp
+carousel.SetViewports(rulesViewport, previewViewport);
+carousel.SetPages(new[] {
+    new BannerPage {
+        Prefab = rulesA,
+        AdditionalContents = new[] { new BannerPageContent { Prefab = previewA } }
+    },
+    new BannerPage {
+        Prefab = rulesB,
+        AdditionalContents = new[] { new BannerPageContent { Sprite = previewB } }
+    }
+});
+```
+
+`SetViewports` 会立即按当前页面配置重建并恢复初始页。只传主视口可恢复单视口。附加视口应为轮播节点下的独立子节点，重复或无效引用会警告并跳过，后续内容仍按原下标匹配。
 
 ## 播放约定
 

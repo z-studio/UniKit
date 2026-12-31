@@ -28,6 +28,10 @@ namespace ZStudio.UniKit.UI.BannerCarousel {
         [SerializeField]
         private RectTransform m_Content;
 
+        [Tooltip("附加视口与 Content 同步翻页、分别裁切，顺序对应每页的 Additional Contents。")]
+        [SerializeField]
+        private RectTransform[] m_AdditionalViewports = Array.Empty<RectTransform>();
+
         [SerializeField]
         private bool m_ClipContent = true;
 
@@ -91,8 +95,13 @@ namespace ZStudio.UniKit.UI.BannerCarousel {
 
         // 每个页面索引独立缓存一个实例，切换时复用，离屏后停用。
         private sealed class PageView {
-            public RectTransform Root;
-            public CanvasGroup Group;
+            public CanvasGroup[] Panels;
+
+            public void SetRaycasts(bool enabled) {
+                foreach (var panel in Panels) {
+                    panel.blocksRaycasts = enabled;
+                }
+            }
             public BannerPageBehaviour[] Behaviours;
             public float? AutomaticDuration;
         }
@@ -100,8 +109,10 @@ namespace ZStudio.UniKit.UI.BannerCarousel {
         // 过滤空配置后的有效页面；所有对外索引均以此列表为准。
         private readonly List<BannerPage> m_Items = new();
         private readonly Dictionary<int, PageView> m_Views = new();
-        private RectTransform m_Viewport;
-        private RectTransform m_PageRoot;
+        
+        // 主视口在首位。无效的附加视口跳过，但保留原配置下标，避免后续内容错位。
+        private readonly List<(RectTransform Root, int ContentIndex)> m_Viewports = new();
+        private RectTransform m_DragViewport;
         private PageView m_Current;
         private PageView m_Incoming;
         private int m_TargetIndex = -1;
@@ -245,7 +256,9 @@ namespace ZStudio.UniKit.UI.BannerCarousel {
             };
 
         // 每次读取实时尺寸，使视口缩放后仍保持正确的相邻页距离。
-        private float PageSize => Mathf.Max(1f, IsHorizontal ? m_Viewport.rect.width : m_Viewport.rect.height);
+        private float DragPageSize => AxisSize(m_DragViewport);
+
+        private float AxisSize(RectTransform rect) => Mathf.Max(1f, IsHorizontal ? rect.rect.width : rect.rect.height);
 
         private void Start() {
             if (!m_Initialized) {
@@ -275,51 +288,48 @@ namespace ZStudio.UniKit.UI.BannerCarousel {
             Rebuild();
         }
 
+        /// <summary>设置主视口和同步的附加视口并重建页面。只传主视口即可恢复单视口。</summary>
+        public void SetViewports(RectTransform primary, params RectTransform[] additional) {
+            m_Content = primary;
+            m_AdditionalViewports = additional ?? Array.Empty<RectTransform>();
+            Rebuild();
+        }
+
         /// <summary>应用 Inspector 中的内容配置，清理已缓存的实例并重置选择；后续页面仍按首次访问时创建。</summary>
         public void Rebuild() {
             CancelMotion();
             Hide(m_Current);
             m_Current = null;
 
-            foreach (var view in m_Views.Values) {
-                DestroyOwned(view.Root.gameObject);
-            }
-
+            ClearPageRoots();
             m_Views.Clear();
             m_Items.Clear();
             CurrentIndex = -1;
             m_AutoDirection = 1;
             m_Completed = false;
-            m_Viewport = m_Content != null ? m_Content : (RectTransform)transform;
-
-            // 指针事件沿父层级传递，其他分支的视口无法将点击和拖拽交给本组件。
-            if (!m_Viewport.IsChildOf(transform)) {
-                Debug.LogWarning(
-                    "[BannerCarousel] Content must be this transform or a descendant; using this transform instead.",
-                    this);
-                m_Viewport = (RectTransform)transform;
+            
+            var primary = m_Content != null ? m_Content : (RectTransform)transform;
+            if (!primary.IsChildOf(transform)) {
+                Debug.LogWarning("[BannerCarousel] Content must be this transform or a descendant; using this transform instead.", this);
+                primary = (RectTransform)transform;
             }
 
-            // 使用独立根节点管理页面，避免移动或删除调用方配置的装饰节点。
-            if (m_PageRoot == null) {
-                m_PageRoot = new GameObject("Carousel Pages", typeof(RectTransform)).GetComponent<RectTransform>();
-            }
+            AddViewport(primary, -1);
+            
+            for (var i = 0; i < (m_AdditionalViewports?.Length ?? 0); i++) {
+                var viewport = m_AdditionalViewports[i];
+                if (viewport == null || !viewport.IsChildOf(transform)
+                    || viewport == primary || Array.IndexOf(m_AdditionalViewports, viewport) != i) {
+                    Debug.LogWarning($"[BannerCarousel] Invalid or duplicate Additional Viewports[{i}], skipped.", this);
+                    continue;
+                }
 
-            m_PageRoot.SetParent(m_Viewport, false);
-            Stretch(m_PageRoot);
-            var mask = m_PageRoot.GetComponent<RectMask2D>();
-
-            if (m_ClipContent && mask == null) {
-                mask = m_PageRoot.gameObject.AddComponent<RectMask2D>();
-            }
-
-            if (mask != null) {
-                mask.enabled = m_ClipContent;
+                AddViewport(viewport, i);
             }
 
             if (m_Pages != null && m_Pages.Length > 0) {
                 foreach (var page in m_Pages) {
-                    if (page != null && (page.Prefab != null || page.Sprite != null)) {
+                    if (page != null && HasContent(page)) {
                         m_Items.Add(page);
                     }
                 }
@@ -485,7 +495,6 @@ namespace ZStudio.UniKit.UI.BannerCarousel {
 
             m_TargetIndex = index;
             m_IncomingDirection = direction;
-            m_Incoming.Root.anchoredPosition = -Forward * (direction * PageSize);
         }
 
         private void BeginMotion(int direction, bool immediate) {
@@ -496,7 +505,7 @@ namespace ZStudio.UniKit.UI.BannerCarousel {
             m_AnimationTo = direction;
             m_AnimationTime = 0f;
             m_IsAnimating = true;
-            m_Current.Group.blocksRaycasts = false;
+            m_Current.SetRaycasts(false);
             m_DwellTime = 0f;
 
             if (immediate || m_SlideDuration <= 0f || (!m_DragTransition && m_Transition == BannerTransition.Instant)) {
@@ -512,16 +521,20 @@ namespace ZStudio.UniKit.UI.BannerCarousel {
         private void RenderMotion(float offset) {
             m_Offset = offset;
             bool fade = !m_DragTransition && m_Transition == BannerTransition.CrossFade && !m_SnapBack;
-            m_Current.Root.anchoredPosition = fade ? Vector2.zero : Forward * (offset * PageSize);
-            m_Current.Group.alpha = fade ? 1f - Mathf.Abs(offset) : 1f;
-
-            if (m_Incoming == null) {
-                return;
+            Position(m_Current, fade ? 0f : offset, fade ? 1f - Mathf.Abs(offset) : 1f);
+           
+            if (m_Incoming != null) {
+                Position(m_Incoming, fade ? 0f : offset - m_IncomingDirection, fade ? Mathf.Abs(offset) : 1f);
             }
+        }
 
-            m_Incoming.Root.anchoredPosition =
-                fade ? Vector2.zero : Forward * ((offset - m_IncomingDirection) * PageSize);
-            m_Incoming.Group.alpha = fade ? Mathf.Abs(offset) : 1f;
+        // 同一份归一化进度映射到每个视口的实际宽高，保证不同尺寸的相邻页面始终相接。
+        private void Position(PageView view, float offset, float alpha) {
+            for (int i = 0; i < view.Panels.Length; i++) {
+                var panel = view.Panels[i];
+                ((RectTransform)panel.transform).anchoredPosition = Forward * (offset * AxisSize(m_Viewports[i].Root));
+                panel.alpha = alpha;
+            }
         }
 
         // 完成后交换当前页和进入页；回弹只恢复原页，不重复触发选中或页码变更事件。
@@ -543,9 +556,8 @@ namespace ZStudio.UniKit.UI.BannerCarousel {
             m_DragTransition = false;
             m_Offset = 0f;
             m_DwellTime = 0f;
-            m_Current.Root.anchoredPosition = Vector2.zero;
-            m_Current.Group.alpha = 1f;
-            m_Current.Group.blocksRaycasts = true;
+            Position(m_Current, 0f, 1f);
+            m_Current.SetRaycasts(true);
 
             if (changed) {
                 Select(m_Current);
@@ -570,15 +582,27 @@ namespace ZStudio.UniKit.UI.BannerCarousel {
                 return;
             }
 
-            m_Current.Root.anchoredPosition = Vector2.zero;
-            m_Current.Group.alpha = 1f;
-            m_Current.Group.blocksRaycasts = true;
+            Position(m_Current, 0f, 1f);
+            m_Current.SetRaycasts(true);
         }
 
         public void OnBeginDrag(PointerEventData eventData) {
             if (!m_AllowDrag || !isActiveAndEnabled || IsTransitioning || Count <= 1
-                || eventData.button != PointerEventData.InputButton.Left
-                || !LocalPoint(eventData, out m_DragStart)) {
+                || eventData.button != PointerEventData.InputButton.Left) {
+                return;
+            }
+
+            // 拖拽开始时锁定命中的视口，跨栏移动也不改变距离和轻扫速度的单位。
+            m_DragViewport = (RectTransform)m_Viewports[0].Root.parent;
+            var hit = eventData.pointerPressRaycast.gameObject;
+            foreach (var (root, _) in m_Viewports) {
+                if (hit != null && hit.transform.IsChildOf(root)) {
+                    m_DragViewport = (RectTransform)root.parent;
+                    break;
+                }
+            }
+
+            if (!LocalPoint(eventData, out m_DragStart)) {
                 return;
             }
 
@@ -591,7 +615,7 @@ namespace ZStudio.UniKit.UI.BannerCarousel {
             m_LastDragTime = Time.unscaledTime;
             m_Velocity = 0f;
             m_DwellTime = 0f;
-            m_Current.Group.blocksRaycasts = false;
+            m_Current.SetRaycasts(false);
             eventData.eligibleForClick = false;
         }
 
@@ -614,14 +638,13 @@ namespace ZStudio.UniKit.UI.BannerCarousel {
             int target = Neighbour(direction);
 
             if (target >= 0) {
-                m_IncomingDirection = direction;
                 PrepareIncoming(target, direction);
             } else {
                 Hide(m_Incoming);
                 m_Incoming = null;
             }
 
-            float offset = Mathf.Clamp(distance / PageSize, -1f, 1f);
+            float offset = Mathf.Clamp(distance / DragPageSize, -1f, 1f);
 
             // 非循环边界没有候选页时施加阻尼，松手后回弹。
             RenderMotion(target >= 0 ? offset : offset * 0.2f);
@@ -634,14 +657,14 @@ namespace ZStudio.UniKit.UI.BannerCarousel {
 
             m_IsDragging = false;
             eventData.eligibleForClick = false;
-            float distance = m_Offset * PageSize;
+            float distance = m_Offset * DragPageSize;
 
             // 仅认可最近 0.1 秒内且与位移同向的速度，避免停住后松手仍被当成轻扫。
             bool flick = m_FlickVelocity > 0f && Time.unscaledTime - m_LastDragTime < 0.1f
                                               && Mathf.Abs(m_Velocity) >= m_FlickVelocity
                                               && Mathf.Approximately(Mathf.Sign(m_Velocity), Mathf.Sign(distance));
 
-            if (m_Incoming != null && (Mathf.Abs(distance) >= Mathf.Min(m_DragThreshold, PageSize * 0.5f) || flick)) {
+            if (m_Incoming != null && (Mathf.Abs(distance) >= Mathf.Min(m_DragThreshold, DragPageSize * 0.5f) || flick)) {
                 m_Completed = false;
                 BeginMotion(m_IncomingDirection, false);
             } else {
@@ -661,7 +684,7 @@ namespace ZStudio.UniKit.UI.BannerCarousel {
         /// 将屏幕坐标转到视口本地空间，让拖拽阈值和位移不受 Canvas 缩放影响。
         /// </summary>
         private bool LocalPoint(PointerEventData data, out Vector2 point) =>
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(m_Viewport, data.position, data.pressEventCamera,
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(m_DragViewport, data.position, data.pressEventCamera,
                 out point);
 
         public void OnPointerClick(PointerEventData eventData) {
@@ -674,27 +697,71 @@ namespace ZStudio.UniKit.UI.BannerCarousel {
         public void OnPointerEnter(PointerEventData eventData) => m_Hovered = true;
         public void OnPointerExit(PointerEventData eventData) => m_Hovered = false;
 
+        private void AddViewport(RectTransform viewport, int contentIndex) {
+            var root = new GameObject("Carousel Pages", typeof(RectTransform)).GetComponent<RectTransform>();
+            root.SetParent(viewport, false);
+            Stretch(root);
+            
+            if (m_ClipContent) {
+                root.gameObject.AddComponent<RectMask2D>();
+            }
+
+            m_Viewports.Add((root, contentIndex));
+        }
+
+        private static BannerPageContent ContentAt(BannerPage page, int index) {
+            if (index < 0) {
+                return page;
+            }
+
+            return index < (page.AdditionalContents?.Length ?? 0) ? page.AdditionalContents[index] : null;
+        }
+
+        private bool HasContent(BannerPage page) {
+            foreach (var (_, index) in m_Viewports) {
+                var content = ContentAt(page, index);
+                if (content != null && (content.Prefab != null || content.Sprite != null)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private PageView GetView(int index) {
             if (m_Views.TryGetValue(index, out var cached)) {
                 return cached;
             }
 
-            var page = m_Items[index];
+            var panels = new CanvasGroup[m_Viewports.Count];
+            var behaviours = new List<BannerPageBehaviour>();
+            for (int i = 0; i < panels.Length; i++) {
+                var content = ContentAt(m_Items[index], m_Viewports[i].ContentIndex);
+                panels[i] = CreatePanel(index, m_Viewports[i].Root, content);
+                behaviours.AddRange(panels[i].GetComponentsInChildren<BannerPageBehaviour>(true));
+            }
+
+            var view = new PageView { Panels = panels, Behaviours = behaviours.ToArray() };
+            m_Views.Add(index, view);
+            return view;
+        }
+
+        private static CanvasGroup CreatePanel(int index, RectTransform parent, BannerPageContent page) {
             var root = new GameObject($"Page {index}", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
             root.SetActive(false);
             
             var rt = (RectTransform)root.transform;
-            rt.SetParent(m_PageRoot, false);
+            rt.SetParent(parent, false);
             Stretch(rt);
 
             // 透明点击区域保证复合页面中的空白位置也能响应拖拽。
             root.GetComponent<Image>().color = Color.clear;
 
-            if (page.Prefab != null) {
+            if (page?.Prefab != null) {
                 var content = Instantiate(page.Prefab, rt, false);
                 Stretch(content);
                 content.gameObject.SetActive(true);
-            } else {
+            } else if (page?.Sprite != null) {
                 var content = new GameObject("Image", typeof(RectTransform), typeof(Image));
                 content.transform.SetParent(rt, false);
                 Stretch((RectTransform)content.transform);
@@ -705,14 +772,7 @@ namespace ZStudio.UniKit.UI.BannerCarousel {
                 content.SetActive(true);
             }
 
-            var view = new PageView {
-                Root = rt,
-                Group = root.GetComponent<CanvasGroup>(),
-                Behaviours = root.GetComponentsInChildren<BannerPageBehaviour>(true)
-            };
-
-            m_Views.Add(index, view);
-            return view;
+            return root.GetComponent<CanvasGroup>();
         }
 
         /// <summary>
@@ -732,13 +792,15 @@ namespace ZStudio.UniKit.UI.BannerCarousel {
         /// 预览阶段只显示页面，等正式选中后再允许页内控件接收点击。
         /// </summary>
         private static void Show(PageView view) {
-            if (view == null || view.Root.gameObject.activeSelf) {
+            if (view == null || view.Panels[0].gameObject.activeSelf) {
                 return;
             }
 
-            view.Group.alpha = 1f;
-            view.Group.blocksRaycasts = false;
-            view.Root.gameObject.SetActive(true);
+            foreach (var panel in view.Panels) {
+                panel.alpha = 1f;
+                panel.blocksRaycasts = false;
+                panel.gameObject.SetActive(true);
+            }
 
             foreach (var behaviour in view.Behaviours) {
                 if (behaviour != null) {
@@ -748,7 +810,7 @@ namespace ZStudio.UniKit.UI.BannerCarousel {
         }
 
         private void Select(PageView view) {
-            view.Group.blocksRaycasts = true;
+            view.SetRaycasts(true);
 
             foreach (var behaviour in view.Behaviours) {
                 if (behaviour != null) {
@@ -774,7 +836,7 @@ namespace ZStudio.UniKit.UI.BannerCarousel {
         /// 先通知页面清理或暂停演出，再停用节点；缓存实例仍保留供后续复用。
         /// </summary>
         private static void Hide(PageView view) {
-            if (view == null || view.Root == null || !view.Root.gameObject.activeSelf) {
+            if (view == null || view.Panels[0] == null || !view.Panels[0].gameObject.activeSelf) {
                 return;
             }
 
@@ -784,7 +846,11 @@ namespace ZStudio.UniKit.UI.BannerCarousel {
                 }
             }
 
-            view.Root.gameObject.SetActive(false);
+            foreach (var panel in view.Panels) {
+                if (panel != null) {
+                    panel.gameObject.SetActive(false);
+                }
+            }
         }
 
         private static void DestroyOwned(GameObject target) {
@@ -795,10 +861,17 @@ namespace ZStudio.UniKit.UI.BannerCarousel {
             }
         }
 
-        private void OnDestroy() {
-            if (m_PageRoot != null) {
-                DestroyOwned(m_PageRoot.gameObject);
+        private void ClearPageRoots() {
+            foreach (var (root, _) in m_Viewports) {
+                if (root != null) {
+                    root.gameObject.SetActive(false);
+                    DestroyOwned(root.gameObject);
+                }
             }
+
+            m_Viewports.Clear();
         }
+
+        private void OnDestroy() => ClearPageRoots();
     }
 }

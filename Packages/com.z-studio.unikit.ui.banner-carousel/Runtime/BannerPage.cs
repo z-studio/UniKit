@@ -2,20 +2,27 @@ using System;
 using UnityEngine;
 
 namespace ZStudio.UniKit.UI.BannerCarousel {
-    /// <summary>单页内容配置：可使用图片或完整的 UI 预制体（图片、Spine、文字等），同时配置时优先使用预制体。</summary>
+    /// <summary>单个视口的内容配置：可使用图片或完整的 UI 预制体（图片、Spine、文字等），同时配置时优先使用预制体。</summary>
     [Serializable]
-    public sealed class BannerPage {
+    public class BannerPageContent {
         [Tooltip("图片页使用的精灵；配置预制体时不使用此字段。")]
         public Sprite Sprite;
 
         [Tooltip("复合页面的预制体，根节点会拉伸到视口尺寸，具体布局应配置在子节点上。")]
         public RectTransform Prefab;
-        
-        [Tooltip("单页停留秒数，不含切换时间；零表示自动读取页面动画时长，无可用动画时使用轮播默认值。")] [Min(0f)]
-        public float Duration;
 
         [Tooltip("图片页是否保持原始宽高比；预制体页面由自身的布局决定。")]
         public bool PreserveAspect = true;
+    }
+
+    /// <summary>一页共用一份停留时间，继承的图片和预制体用于主视口。</summary>
+    [Serializable]
+    public sealed class BannerPage : BannerPageContent {
+        [Tooltip("按 Additional Viewports 顺序配置各附加视口的内容，缺少的项留空。")]
+        public BannerPageContent[] AdditionalContents = Array.Empty<BannerPageContent>();
+
+        [Tooltip("单页停留秒数，不含切换时间；零表示自动读取页面动画时长，无可用动画时使用轮播默认值。")] [Min(0f)]
+        public float Duration;
     }
 
     /// <summary>自动播放到达首尾时的处理方式。</summary>
